@@ -1,5 +1,9 @@
 # carry
 
+[![npm](https://img.shields.io/npm/v/@heyvamz/carry)](https://www.npmjs.com/package/@heyvamz/carry) [![downloads](https://img.shields.io/npm/dm/@heyvamz/carry)](https://www.npmjs.com/package/@heyvamz/carry) [![license](https://img.shields.io/github/license/vamzzisme/carry)](LICENSE) ![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/thevxmzstudio)
+
 **AirDrop for AI chats and projects.** Serverless: it travels through your own Google Drive, nothing is hosted by us.
 Out of tokens? Keep coding.
 
