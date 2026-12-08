@@ -23,7 +23,7 @@ evidence. Fix failures before the release checklist (`../VXMZ_STUDIO_STANDARD.md
 - `[human]` The MCP connector inside Claude Desktop, Codex and Cursor themselves
 
 ## Release consistency
-- `[auto]` One version everywhere: `package.json`, `.claude-plugin/plugin.json`, `server.json` (twice), the signature on
+- `[auto]` One version everywhere: `package.json`, `.claude-plugin/plugin.json` (`version` and the pinned npx package), `server.json` (twice), the signature on
   every site page
 - `[auto]` `CHANGELOG.md` has an entry for that version (an "Unreleased" section is reported, not failed)
 - `[auto]` What's published matches: npm `latest`, the GitHub latest release with `carry.mcpb`, the MCP Registry's latest

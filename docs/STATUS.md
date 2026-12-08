@@ -253,6 +253,9 @@ Done: Umami + Google sign-in published (7 Nov), plugin, .mcpb, registry, 0.4.0 t
 2. [ ] Two-person test: share by email, friend opens the private link via browser download
 3. [ ] Test friends over real Google Drive with two accounts
 4. [ ] Try the MCP connector inside Claude Desktop, Codex and Cursor; submit the plugin at claude.ai/directory/manage
+   (2026-12-08: ready. Directory no longer takes .mcpb, so submit as **Plugin bundle**, repo root. plugin.json now pins
+   `@heyvamz/carry@0.4.5`: unpinned npx blocks. Expected reviewer holds, not blocks: pinned npx package, package-lock at root,
+   binaries/large files in `marketing/`. Directory plugins in claude.ai chat skip local MCP servers; they load only the skill.)
 5. [ ] Close the two GitHub secret-scanning alerts; npm trusted publisher for `@heyvamz/carry` is set up (2026-11-17)
 6. [ ] `carry sync` refreshes project packs; automatic sync (SessionEnd hook, scheduled `carry sync`)
 7. [ ] `carry open --temp`; optional code snapshot in packs; received copies in own Drive (`received/`)

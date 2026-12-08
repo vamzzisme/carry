@@ -11,6 +11,6 @@
   "privacyPolicyUrl": "https://carry-si.vercel.app/privacy",
   "termsOfServiceUrl": "https://carry-si.vercel.app/terms",
   "mcpServers": {
-    "carry": { "command": "npx", "args": ["-y", "@heyvamz/carry@latest", "mcp"] }
+    "carry": { "command": "npx", "args": ["-y", "@heyvamz/carry@0.4.5", "mcp"] }
   }
 }

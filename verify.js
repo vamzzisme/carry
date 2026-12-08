@@ -52,7 +52,9 @@ const version = () => json('package.json').version;
   if (on('release')) {
     await check('one version everywhere', () => {
       const v = version(), server = json('server.json');
-      const found = { 'plugin.json': json('.claude-plugin/plugin.json').version, 'server.json': server.version,
+      const plugin = json('.claude-plugin/plugin.json');
+      const found = { 'plugin.json': plugin.version, 'server.json': server.version,
+        'plugin.json npx pin': (plugin.mcpServers.carry.args.join(' ').match(/@heyvamz\/carry@(\S+)/) || [])[1],
         'server.json packages': server.packages.map(p => p.version).join(','),
         ...Object.fromEntries(pages().map(p => [p, (file(p).match(/<vxmz-signature[^>]*version="v?([^"]+)"/) || [])[1]])) };
       const off = Object.entries(found).filter(([, x]) => x !== v);
