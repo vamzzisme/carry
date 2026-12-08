@@ -7,12 +7,23 @@ description: Share this AI chat (or open a friend's) through the user's own sync
 
 You drive the `carry` CLI for the user. Run the commands yourself; the user only signs in to Google in their browser.
 
+## Where this works
+carry runs on the user's computer, so you need a shell (Claude Code, Codex, Cowork on their computer).
+If you can't run commands (claude.ai, the Claude desktop or mobile app's chat), say so plainly and don't pretend to run
+anything. Point them to https://carry-si.vercel.app/docs: in the Claude desktop app they can add carry as a connector
+by downloading `carry.mcpb` and double-clicking it. Chats from claude.ai and the Claude app live on Anthropic's servers,
+so carry can't copy them message by message; offer to write a handoff summary they can save and share instead.
+
+## Not installed yet
+If `carry --version` fails, ask before installing: `npm install -g @heyvamz/carry` (needs Node 22.15 or newer,
+`node -v`; on Linux it may need `sudo`). Then `carry install-skill` is not needed: this skill is already here.
+
 ## First run (not set up yet)
 Run `carry packs`. If it says "No share folder yet" or "Not signed in", set up. Ask:
 - what name friends should see them as (`--as`), and
 - which friends' emails get their shares (`--with a@x.com,b@y.com`, optional).
 
-Default: **web Drive** — nothing to install:
+Default: **web Drive**, nothing else to install:
 1. `carry setup --web --as <name> --with <emails>`. It opens Google's sign-in page in the browser.
 2. Tell the user to sign in and allow access there. Never type passwords or codes for them. The command finishes on its own.
 3. If it says "Google hasn't verified this app": that's expected while carry is in testing; they click Advanced → continue.
@@ -71,6 +82,6 @@ and a handoff note in its memory; Codex gets `.carry/` plus a pointer in AGENTS.
      (under `~/.carry/opened/<name>/`) yourself and carry on.
 
 ## Other
-- `carry list` — this laptop's chats by name · `carry packs` — shared chats (web mode: your own shares with links) · `carry name <chat> <new>` — rename.
+- `carry list`: this laptop's chats by name · `carry packs`: shared chats (web mode: your own shares with links) · `carry name <chat> <new>`: rename.
 - If carry prints that a new version is out, tell the user and offer to run `carry update`.
 - Never share a chat the user didn't pick.

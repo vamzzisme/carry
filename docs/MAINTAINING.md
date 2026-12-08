@@ -14,8 +14,8 @@ CI (`.github/workflows/smoke.yml`) runs all three on Linux, Windows and macOS, w
 
 ## Release
 1. Bump `version` in package.json, `plugin/.claude-plugin/plugin.json` and `server.json` (twice), and add a `CHANGELOG.md` entry.
-   Also bump the pinned `@heyvamz/carry@<version>` in plugin.json's `mcpServers` args: the Claude directory blocks an
-   unpinned `npx ...@latest`, and the directory picks up each pushed commit as a new version. Push it only after npm lists the version.
+   The directory plugin is skill-only: no `mcpServers` in plugin.json until the studio is a Verified organization
+   (the directory refuses local MCP servers from anyone else). The directory picks up each pushed commit as a new version.
 2. Site: bump the footer version and the `?v=` on CSS/JS/icon links in `site/*.html`.
 3. `git tag v<version> && git push origin main --tags`. `.github/workflows/publish.yml` tests, publishes to npm (skips if
    that version exists) and creates a GitHub Release from the changelog.
