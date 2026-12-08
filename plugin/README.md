@@ -5,14 +5,15 @@ to a friend, another account or another AI tool. It travels through your own Goo
 friends. There is no carry server and no carry account.
 
 ## What this plugin adds
-- **The `/carry` skill.** Type `/carry` and Claude walks you through setup, sharing a chat or project, and opening one
-  a friend sent you.
-- **The carry MCP server.** Claude can list your chats, share them, check your inbox and open what friends sent. It runs
-  on your computer with `npx -y @heyvamz/carry@<version>`, the open-source package from npm
-  ([source](https://github.com/vamzzisme/carry)). It needs Node 22.15 or newer.
+The `/carry` skill. Type `/carry` and Claude walks you through setup, sharing a chat or project, and opening one a friend
+sent you. Claude runs the `carry` command for you, so it works where Claude can run commands: Claude Code (terminal, IDE
+and the desktop app's Code tab) and Cowork on your computer.
 
-From a plugin, the MCP server runs in Claude Code (terminal, IDE and the desktop app's Code tab) and in Cowork on your
-computer. In chat (claude.ai, the desktop and mobile apps) only the skill loads.
+The first time, Claude offers to install carry with `npm install -g @heyvamz/carry`, the open-source package from npm
+([source](https://github.com/vamzzisme/carry)). It needs Node 22.15 or newer.
+
+In chat (claude.ai and the Claude desktop and mobile apps) Claude can't run commands, so `/carry` tells you how to add
+carry to the desktop app as a connector instead: see [the docs](https://carry-si.vercel.app/docs).
 
 ## What it connects to
 - **Google Drive**, your own account, with the `drive.file` permission: carry can only see files it created. Shared
