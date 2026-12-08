@@ -12,8 +12,8 @@ and the desktop app's Code tab) and Cowork on your computer.
 The first time, Claude offers to install carry with `npm install -g @heyvamz/carry`, the open-source package from npm
 ([source](https://github.com/vamzzisme/carry)). It needs Node 22.15 or newer.
 
-In chat (claude.ai and the Claude desktop and mobile apps) Claude can't run commands, so `/carry` tells you how to add
-carry to the desktop app as a connector instead: see [the docs](https://carry-si.vercel.app/docs).
+In chat (claude.ai and the Claude desktop and mobile apps) Claude can't run commands, so `/carry` says so and offers
+to write a handoff summary of the chat instead.
 
 ## What it connects to
 - **Google Drive**, your own account, with the `drive.file` permission: carry can only see files it created. Shared

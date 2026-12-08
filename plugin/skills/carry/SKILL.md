@@ -10,9 +10,8 @@ You drive the `carry` CLI for the user. Run the commands yourself; the user only
 ## Where this works
 carry runs on the user's computer, so you need a shell (Claude Code, Codex, Cowork on their computer).
 If you can't run commands (claude.ai, the Claude desktop or mobile app's chat), say so plainly and don't pretend to run
-anything. Point them to https://carry-si.vercel.app/docs: in the Claude desktop app they can add carry as a connector
-by downloading `carry.mcpb` and double-clicking it. Chats from claude.ai and the Claude app live on Anthropic's servers,
-so carry can't copy them message by message; offer to write a handoff summary they can save and share instead.
+anything. Tell them to use `/carry` in Claude Code instead. Chats from claude.ai and the Claude app live on Anthropic's
+servers, so carry can't copy them message by message; offer to write a handoff summary they can save and share instead.
 
 ## Not installed yet
 If `carry --version` fails, ask before installing: `npm install -g @heyvamz/carry` (needs Node 22.15 or newer,
