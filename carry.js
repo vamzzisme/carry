@@ -580,7 +580,7 @@ const cmds = {
   async '__check-update'() { await checkUpdate(); },
   // Copies the /carry skill into every AI tool found on this computer.
   'install-skill'() {
-    const src = path.join(__dirname, 'skills', 'carry');
+    const src = path.join(__dirname, 'plugin', 'skills', 'carry');
     const tools = { 'Claude Code': '.claude', Codex: '.codex', 'shared agents folder': '.agents' };
     let n = 0;
     for (const [tool, dir] of Object.entries(tools)) {
