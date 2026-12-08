@@ -52,7 +52,7 @@ const version = () => json('package.json').version;
   if (on('release')) {
     await check('one version everywhere', () => {
       const v = version(), server = json('server.json');
-      const plugin = json('.claude-plugin/plugin.json');
+      const plugin = json('plugin/.claude-plugin/plugin.json');
       const found = { 'plugin.json': plugin.version, 'server.json': server.version,
         'plugin.json npx pin': (plugin.mcpServers.carry.args.join(' ').match(/@heyvamz\/carry@(\S+)/) || [])[1],
         'server.json packages': server.packages.map(p => p.version).join(','),

@@ -13,7 +13,7 @@ node pkgtest.js           # pack + global install like a user, checks files and 
 CI (`.github/workflows/smoke.yml`) runs all three on Linux, Windows and macOS, with the bundled npm and npm@latest.
 
 ## Release
-1. Bump `version` in package.json, `.claude-plugin/plugin.json` and `server.json` (twice), and add a `CHANGELOG.md` entry.
+1. Bump `version` in package.json, `plugin/.claude-plugin/plugin.json` and `server.json` (twice), and add a `CHANGELOG.md` entry.
    Also bump the pinned `@heyvamz/carry@<version>` in plugin.json's `mcpServers` args: the Claude directory blocks an
    unpinned `npx ...@latest`, and the directory picks up each pushed commit as a new version. Push it only after npm lists the version.
 2. Site: bump the footer version and the `?v=` on CSS/JS/icon links in `site/*.html`.
@@ -30,8 +30,8 @@ CI (`.github/workflows/smoke.yml`) runs all three on Linux, Windows and macOS, w
 6. MCP Registry (after npm has the version): `mcp-publisher login github` (every release: the token expires within
    hours; device code in the browser), then
    `mcp-publisher publish` from the repo root. Name `io.github.vamzzisme/carry` must match `mcpName` in package.json.
-7. Claude Code plugin: nothing to do, `vamzzisme/carry` is its own marketplace (`.claude-plugin/`). Check with
-   `claude plugin validate .`. Directory listing: claude.ai/directory/manage → Submit new → Plugin bundle.
+7. Claude Code plugin: nothing to do, `vamzzisme/carry` is its own marketplace (`.claude-plugin/marketplace.json` → `plugin/`). Check with
+   `claude plugin validate . && claude plugin validate ./plugin`. Directory listing: claude.ai/directory/manage → Submit new → Plugin bundle, plugin path `plugin`. Only `plugin/` ships, so keep code with test keys or the Google client out of it.
 
 ## Analytics (VXMZ-wide)
 Self-hosted Umami 3.4 at https://vxmz-analytics.vercel.app (Vercel project `vxmz-analytics`, fork `vamzzisme/vxmz-analytics`).

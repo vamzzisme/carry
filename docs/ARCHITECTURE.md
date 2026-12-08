@@ -11,7 +11,7 @@ packs one into a file, puts that file in your Google Drive, and unpacks it on th
 | `system.js` | The few things that differ per OS: opening a browser, showing a file, the clipboard, finding Drive for desktop. |
 | `mcp.js` | `carry mcp`: lets Claude Desktop, Codex or Cursor use carry as tools, without a terminal. |
 | `install-txcript.js` | Runs on `npm install`: downloads the txcript program for your OS and checks its checksum. |
-| `skills/carry/SKILL.md` | Instructions an AI follows when you type `/carry`. Copied in by `carry install-skill`. |
+| `plugin/skills/carry/SKILL.md` | Instructions an AI follows when you type `/carry`. Copied in by `carry install-skill`. |
 | `test.js`, `smoke.js`, `pkgtest.js` | Checks: small unit checks, a full run with fake chats, and installing the real package. |
 | `site/` | The website (plain HTML, CSS, JS on Vercel). |
 
