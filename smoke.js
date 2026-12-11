@@ -164,5 +164,33 @@ assert.match(here, /refactor-the-billing-module/);
   assert(fs.existsSync(path.join(sam, '.carry', 'memory', 'stripe.md')));
 }
 
-fs.rmSync(home, { recursive: true, force: true });
-console.log(`smoke ok on ${process.platform}`);
+// carry app: serves only with the token, from its own host and origin, never leaks keys, and only acts on names it listed.
+(async () => {
+  const app = require('child_process').spawn(process.execPath, [path.join(__dirname, 'carry.js'), 'app', '--no-open'], { env, cwd: home });
+  const url = await new Promise((resolve, reject) => {
+    let out = ''; app.stdout.on('data', d => { out += d; const m = out.match(/(http:\/\/127\.0\.0\.1:\d+)\/#(\S+)/); if (m) resolve(m); });
+    app.on('exit', () => reject(new Error(`carry app exited: ${out}`)));
+  });
+  const [, base, token] = url, port = new URL(base).port;
+  const call = (p, { t = token, body, headers = {} } = {}) => fetch(base + p, { method: body ? 'POST' : 'GET', body: body && JSON.stringify(body),
+    headers: { 'X-Carry-Token': t, ...(body ? { Origin: base } : {}), ...headers } }).then(async r => ({ status: r.status, json: await r.json() }));
+  try {
+    assert.strictEqual((await fetch(base + '/')).status, 200, 'page');
+    assert.strictEqual((await call('/api/state', { t: 'wrong' })).status, 403, 'no token');
+    const rebound = await new Promise(r => require('http').get({ host: '127.0.0.1', port, path: '/api/state', // fetch drops a custom Host header
+      headers: { Host: `evil.example:${port}`, 'X-Carry-Token': token } }, res => { res.resume(); r(res.statusCode); }));
+    assert.strictEqual(rebound, 403, 'rebinding host');
+    assert.strictEqual((await call('/api/ping', { body: {}, headers: { Origin: 'https://evil.example' } })).status, 403, 'other origin');
+    assert.strictEqual((await call('/api/ping', { body: {} })).status, 200, 'own origin accepted');
+    const st = await call('/api/state');
+    assert.strictEqual(st.status, 200);
+    assert(st.json.chats.some(c => c.name === 'fix-the-login-bug-please'), 'chats listed');
+    assert(st.json.shared.some(s => s.name === 'fix-the-login-bug-please' && s.at), 'share recorded with time');
+    assert(!/"key"|secret|token/i.test(JSON.stringify(st.json)), 'no keys in state');
+    assert.strictEqual((await call('/api/share', { body: { chat: '../../etc', link: true } })).status, 400, 'unknown chat refused');
+    assert.strictEqual((await call('/api/open', { body: { n: 1, name: 'x', to: 'rm -rf' } })).status, 400, 'unknown tool refused');
+    console.log('carry app checks ok');
+  } finally { app.kill(); }
+  fs.rmSync(home, { recursive: true, force: true });
+  console.log(`smoke ok on ${process.platform}`);
+})().catch(e => { console.error(e); process.exit(1); });

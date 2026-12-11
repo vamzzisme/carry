@@ -2,7 +2,7 @@
 (( $+functions[compdef] )) || { autoload -Uz compinit && compinit }
 _carry() {
   if (( CURRENT == 2 )); then
-    compadd setup install-skill list name share projects note friend friends inbox return install-hook sync packs open mcp update doctor completion
+    compadd setup install-skill list name share projects note friend friends inbox return install-hook sync packs open app mcp update doctor completion
     return
   fi
   case $words[CURRENT-1] in

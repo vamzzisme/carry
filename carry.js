@@ -191,10 +191,13 @@ async function publish(c, name, p, { emails = [], link = false } = {}) {
     const to = emails.length ? emails : prev.fileId ? [] : (c.friends || []); // first share goes to your friends
     if (to.length || link) await drive.share(f.id, to, link, `${c.user} shared the AI chat "${name}" with you. Continue it with: carry open <this link>`);
     prev.fileId = f.id; where = f.webViewLink;
+    if (Array.isArray(to) && to.length) prev.to = [...new Set([...(prev.to || []), ...to])]; // who has it, for `carry app`
+    if (link) prev.link = true;
   } else {
     where = path.join(needFolder(c), `${name}.carry`);
     fs.writeFileSync(where, body);
   }
+  prev.at = Date.now();
   return { prev, where };
 }
 async function share(c, s, opts = {}) {
@@ -562,6 +565,7 @@ const cmds = {
     console.log(`Share folder: ${c.folder}\nYou appear as: ${c.user}`);
   },
   mcp() { require('./mcp').serve(); },
+  app(args) { require('./app').serve(args); },
   update() {
     if (fs.existsSync(path.join(__dirname, '.git'))) return console.log(`This copy of carry is a git checkout. Update it with:\n  git -C "${__dirname}" pull\n  npm install`);
     const r = spawnSync('npm', ['install', '-g', `${PKG.name}@latest`], { stdio: 'inherit', shell: process.platform === 'win32' });
@@ -617,6 +621,7 @@ const cmds = {
   list(args) {
     const c = load();
     const rows = named(c, Number(flag(args, '-n')) || 20);
+    if (args.includes('--json')) return printJson(rows.map(s => ({ name: s.name, harness: s.harness, mtime: s.mtime, shared: !!c.shared[s.name] })));
     for (const s of rows) console.log(`${s.name.padEnd(36)} ${s.harness.padEnd(12)} ${ago(s.mtime).padEnd(9)} ${c.shared[s.name] ? 'shared' : ''}`);
   },
   name([ref, ...words]) {
@@ -719,8 +724,9 @@ const cmds = {
       : kind === 'projects' ? projectIndex(c).map(p => p.name) : kind === 'friends' ? Object.values(c.friends || {}).map(f => f.name || f.label) : [];
     console.log(out.join('\n'));
   },
-  packs() {
+  packs(args = []) {
     const c = load();
+    if (args.includes('--json')) return printJson(sharedList(c));
     if (c.web) { // drive.file can't list other people's files, so web mode shows your own shares; friends' arrive as emailed links
       for (const [n, s] of Object.entries(c.shared)) if (s.fileId) console.log(`${n.padEnd(36)} ${s.where}`);
       return;
@@ -829,15 +835,18 @@ const cmds = {
     console.log(`Send ${arg} this pairing code once (any chat app or email):\n\n${pairCode(c, pair, out)}\n\n` +
       `They run: carry friend add <code>. It prints a code for you back; run carry friend add <their code> so you can receive from them.`);
   },
-  friends() {
-    const c = load(), list = Object.values(c.friends || {});
+  friends(args = []) {
+    const c = load(), list = Object.values(c.friends || {}).filter(f => f && typeof f === 'object'); // old configs: an array of emails
+    if (args.includes('--json')) return printJson(friendList(c));
     if (!list.length) return console.log('No friends yet. Add one: carry friend add <their email>');
     for (const f of list) console.log(`${(f.name || f.label).padEnd(24)} ${f.out ? 'you send ✓' : 'you send ✗'}   ${f.in ? 'you receive ✓' : 'you receive ✗ (waiting for their code)'}   sent ${f.out?.items.length || 0}`);
   },
-  async inbox() {
+  async inbox(args = []) {
     const c = load(), rows = await readInbox(c);
     c.lastInbox = rows;
     save(c);
+    if (args.includes('--json')) return printJson(rows.map((it, i) => ({ n: i + 1, name: it.name, kind: it.kind, from: it.from, at: it.at,
+      added: it.added, chats: it.chats, isNew: (c.seen || {})[`${it.pair}:${it.kind}:${it.name}`] !== it.at })));
     if (!rows.length) return console.log(Object.values(c.friends || {}).some(f => f.in) ? 'Nothing here yet.' : 'No friends to receive from yet. Pair with: carry friend add <their code>');
     rows.forEach((it, i) => {
       const what = it.kind === 'return' ? `UPDATED by ${it.from} (+${it.added} message(s))` : it.kind === 'return-project' ? `UPDATED project by ${it.from} (${it.chats} chat(s))`
@@ -905,6 +914,19 @@ function launch(cmd, cwd) {
   spawnSync(cmd, { cwd, stdio: 'inherit', shell: true });
 }
 
+// --json views for scripts and `carry app`. Never include keys, inbox/file ids or tokens.
+const printJson = v => console.log(JSON.stringify(v, null, 2));
+function sharedList(c) { // your own shares: by link/email (shared[]) and to paired friends (friends[].out.items)
+  const rows = Object.entries(c.shared || {}).filter(([, s]) => s.where).map(([name, s]) => ({ name, kind: s.project ? 'project' : s.note ? 'note' : 'chat',
+    via: c.web ? 'drive' : 'folder', to: s.to || [], link: !!s.link, where: s.where, harness: s.harness, count: s.count, at: s.at || null }));
+  for (const f of Object.values(c.friends || {})) if (f && f.out) for (const it of f.out.items || [])
+    rows.push({ name: it.name, kind: it.kind, via: 'friend', to: [f.name || f.label], at: it.at, added: it.added, chats: it.chats });
+  return rows.sort((a, b) => (b.at || 0) - (a.at || 0));
+}
+function friendList(c) {
+  return Object.values(c.friends || {}).filter(f => f && typeof f === 'object').map(f => ({ name: f.name || f.label, send: !!f.out, receive: !!f.in,
+    sent: (f.out?.items || []).map(it => ({ name: it.name, kind: it.kind, at: it.at })) }));
+}
 function flag(args, f) { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; }
 function ago(ms) {
   const s = (Date.now() - ms) / 1000;
@@ -965,8 +987,9 @@ carry share <chat> --to <friend>[,friend] [--auto-return]        into their inbo
 carry inbox                                      what friends sent you; open one: carry open <number> --to claude_code|codex
 carry return <chat> | return --project <name>    send a chat/project you opened from a friend back, with your work
 carry install-hook                               run carry sync after each Claude Code session (for --auto-return)
-carry sync | packs
+carry sync | packs        (list, packs, friends and inbox take --json)
 carry open <name | file.carry | Drive link> [--to claude_code|claude_app|codex|codex_app|opencode|cursor|pi|chat|here] [--dir project folder]
+carry app                                        a page in your browser: what you shared and received, friends, share/open
 carry mcp                                        run as an MCP server (Claude Desktop, Codex, ChatGPT, Cursor)
 carry completion zsh|bash|powershell             print the Tab completion script (carry setup turns it on for you)
 carry update | doctor | --version`;
@@ -1001,7 +1024,7 @@ module.exports.newer = newer;
 if (require.main === module) {
   const [cmd, ...args] = process.argv.slice(2);
   // No notice inside MCP (stdout is the protocol), CI, or when opted out with CARRY_NO_UPDATE_CHECK=1.
-  const quiet = ['mcp', 'update', '__check-update', '__names', 'completion', 'version', '--version'].includes(cmd) || process.env.CI || process.env.CARRY_NO_UPDATE_CHECK;
+  const quiet = ['mcp', 'app', 'update', '__check-update', '__names', 'completion', 'version', '--version'].includes(cmd) || process.env.CI || process.env.CARRY_NO_UPDATE_CHECK;
   // Unknown command: help on stderr + exit 1, so `carry <typo> >> file` never writes the help text into a file.
   Promise.resolve((cmds[cmd] || (() => cmd ? die(`Unknown command "${cmd}".\n\n${USAGE}`) : console.log(USAGE)))(args))
     .then(() => { if (!quiet) updateNotice(); })
