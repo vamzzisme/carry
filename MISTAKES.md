@@ -54,3 +54,10 @@
 - Symptom: `/opt/homebrew/bin/carry` was an old `npm link` (carry@0.2.0 → ~/carry/carry); it didn't know `completion`, printed USAGE to stdout, and 10 `carry …` lines landed in ~/.zshrc
 - Cause: unknown commands printed help to stdout with exit 0
 - Rule: before any `carry … >> file` instruction, run `carry --version`. Unknown commands now go to stderr with exit 1 (unreleased after 0.4.2)
+
+## Tested a Host-header check with fetch
+- When: smoke.js, `carry app` DNS-rebinding check, `fetch(url, { headers: { Host: 'evil.example:<port>' } })`
+- Did: assumed Node's fetch sends a custom Host header
+- Symptom: `AssertionError: rebinding host 200 !== 403`
+- Cause: fetch (undici) drops forbidden headers like Host, so the request went out with the real host
+- Rule: test Host (and other forbidden headers) with `http.get`/`http.request`; keep fetch for the rest

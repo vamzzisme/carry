@@ -3,7 +3,7 @@ _carry() {
   local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[COMP_CWORD-1]} cmd=${COMP_WORDS[1]} words=""
   local IFS=$'\n'
   if [ "$COMP_CWORD" -eq 1 ]; then
-    words=$'setup\ninstall-skill\nlist\nname\nshare\nprojects\nnote\nfriend\nfriends\ninbox\nreturn\ninstall-hook\nsync\npacks\nopen\nmcp\nupdate\ndoctor\ncompletion'
+    words=$'setup\ninstall-skill\nlist\nname\nshare\nprojects\nnote\nfriend\nfriends\ninbox\nreturn\ninstall-hook\nsync\npacks\nopen\napp\nmcp\nupdate\ndoctor\ncompletion'
   else
     case $prev in
       --to) if [ "$cmd" = open ]; then words=$'claude_code\nclaude_app\ncodex\ncodex_app\nopencode\ncursor\npi\nchat\nhere'

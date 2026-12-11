@@ -84,4 +84,6 @@ Add real buttons in v2 if people use the page.
 - The server stops after the tab is gone (heartbeat) or 30 min idle, so a forgotten tab isn't an open door.
 - Effort goes up to about two to three days for the page plus a test that the token and Origin checks refuse.
 
-Next: the build (config gaps + `--json`, then `carry app`), in a new session when Vamshi says go.
+Built 2026-12-11 (Vamshi said go): `app.js`, `app.html`, `--json`, `to`/`at` on link shares, checks in smoke.js.
+Not done: no `carry_dashboard` MCP tool (an MCP call would block on the server; add one that starts it detached if wanted).
+Open from the page is covered by the CLI tests only, not clicked on a real inbox item yet.

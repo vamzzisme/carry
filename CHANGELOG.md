@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- `carry app`: a local page (opens in your browser) that shows what you shared, to whom and when, what friends sent
+  you and what came back UPDATED, your paired friends and counts. Share a chat and open inbox items from it.
+  It listens on 127.0.0.1 only, every request needs a random token, and it stops when you close the page.
+- `--json` on `carry list`, `packs`, `friends` and `inbox`.
+- Link and email shares now record who they went to and when (older shares show "not recorded").
+
 ## 0.4.5 (2026-11-17)
 - New tagline in the npm, MCP Registry, plugin and Claude Desktop extension descriptions: "AirDrop for AI chats and projects".
 - Website: link-preview and search tags on every page, with a 1200x630 preview image.
