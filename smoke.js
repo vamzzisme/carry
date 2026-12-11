@@ -190,7 +190,11 @@ assert.match(here, /refactor-the-billing-module/);
     assert.strictEqual((await call('/api/share', { body: { chat: '../../etc', link: true } })).status, 400, 'unknown chat refused');
     assert.strictEqual((await call('/api/open', { body: { n: 1, name: 'x', to: 'rm -rf' } })).status, 400, 'unknown tool refused');
     console.log('carry app checks ok');
-  } finally { app.kill(); }
-  fs.rmSync(home, { recursive: true, force: true });
+  } finally { // Windows won't delete a folder a running process still uses: wait for the server to exit first
+    const gone = new Promise(r => app.once('exit', r));
+    app.kill();
+    await gone;
+  }
+  fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
   console.log(`smoke ok on ${process.platform}`);
 })().catch(e => { console.error(e); process.exit(1); });
