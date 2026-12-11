@@ -81,6 +81,7 @@ and a handoff note in its memory; Codex gets `.carry/` plus a pointer in AGENTS.
      (under `~/.carry/opened/<name>/`) yourself and carry on.
 
 ## Other
+- `carry app`: a page in the browser showing shares, inbox, friends and counts, with Share and Open buttons (suggest it when the user asks "what have I shared?" or "what did I get?").
 - `carry list`: this laptop's chats by name · `carry packs`: shared chats (web mode: your own shares with links) · `carry name <chat> <new>`: rename.
 - If carry prints that a new version is out, tell the user and offer to run `carry update`.
 - Never share a chat the user didn't pick.

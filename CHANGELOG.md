@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.6 (2026-12-11)
 - `carry app`: a local page (opens in your browser) that shows what you shared, to whom and when, what friends sent
   you and what came back UPDATED, your paired friends and counts. Share a chat and open inbox items from it.
   It listens on 127.0.0.1 only, every request needs a random token, and it stops when you close the page.
