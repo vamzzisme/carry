@@ -9,6 +9,7 @@ packs one into a file, puts that file in your Google Drive, and unpacks it on th
 | `carry.js` | The `carry` command. Finds chats, names them, builds packs, shares, opens. Everything starts here. |
 | `drive.js` | Talks to Google Drive: browser sign-in, upload, share by email or link, download a link. |
 | `system.js` | The few things that differ per OS: opening a browser, showing a file, the clipboard, finding Drive for desktop. |
+| `app.js`, `app.html` | `carry app`: a local page (127.0.0.1, random token, Host and Origin checked) showing shares, inbox and friends. Actions run the CLI as a child process with names it listed itself. |
 | `mcp.js` | `carry mcp`: lets Claude Desktop, Codex or Cursor use carry as tools, without a terminal. |
 | `install-txcript.js` | Runs on `npm install`: downloads the txcript program for your OS and checks its checksum. |
 | `plugin/skills/carry/SKILL.md` | Instructions an AI follows when you type `/carry`. Copied in by `carry install-skill`. |

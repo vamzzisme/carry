@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>carry</title>
+<link href="https://api.fontshare.com/v2/css?f[]=boska@500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf7;--soft:#f1efe8;--soft-2:#e8e5dc;--ink:#11120f;--muted:#60635b;--line:rgba(17,18,15,.11);--accent:#c2674b;--accent-ink:#8f3d27;
+  --deep:#2a1a14;--deep-2:#37231b;--display:Boska,"Bodoni Moda",Georgia,serif;--body:Inter,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 64px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:8px;font:600 28px/1 var(--display);color:var(--ink)}
+.mark{color:var(--accent)}.mark path{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.who{color:var(--muted);font-size:13px}
+header .sp{flex:1}
+.btn{font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.04em;border:0;border-radius:2px;padding:11px 14px;cursor:pointer;background:var(--soft);color:var(--ink)}
+.btn:active{transform:scale(.98)}.btn.primary{background:var(--accent);color:#fffaf5}.btn:disabled{opacity:.5;cursor:default}
+.btn.small{padding:7px 10px;font-size:11px}
+a{color:var(--accent-ink)}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:32px}
+.count{background:var(--bg);padding:16px}
+.count b{display:block;font:600 34px/1.1 var(--display)}
+.count span{font:500 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:start}
+h2{font:600 13px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{font:500 12px/1 var(--mono);border:1px solid var(--line);background:transparent;border-radius:2px;padding:7px 10px;cursor:pointer;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row .main{flex:1;min-width:0}
+.name{font:500 14px/1.35 var(--mono);overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:13px}
+.tag{font:500 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:4px 6px;border-radius:2px;background:var(--soft-2);color:var(--muted);white-space:nowrap}
+.tag.up{background:var(--accent);color:#fffaf5}.tag.new{background:var(--ink);color:var(--bg)}
+.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+select,input[type=text],input[type=email]{font:14px var(--body);padding:8px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink);max-width:100%}
+.friend{padding:12px 0;border-bottom:1px solid var(--line)}
+.friend .meta span{margin-right:10px}
+.empty{color:var(--muted);padding:16px 0}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+dialog{border:1px solid var(--line);border-radius:4px;padding:24px;max-width:min(520px,calc(100vw - 32px));width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(17,18,15,.35)}
+dialog h3{font:600 24px/1.2 var(--display);margin:0 0 16px}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.checks label{display:flex;gap:8px;align-items:center;color:var(--ink);margin:6px 0;font-size:14px}
+.dact{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+pre{background:var(--deep);color:#f3e9e2;font:12px/1.5 var(--mono);padding:12px;border-radius:2px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+.err{color:#a3261b}
+.spin{color:var(--muted);font:12px var(--mono)}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.counts{grid-template-columns:repeat(2,1fr)}.row{flex-wrap:wrap}.acts{width:100%;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><svg class="mark" viewBox="18 14 40 36" width="28" height="26" aria-hidden="true"><path d="M40 21a13 13 0 1 0 0 22"/><path d="M36 32h16m-6-6 6 6-6 6"/></svg>carry</div>
+    <div class="who" id="who"></div>
+    <div class="sp"></div>
+    <button class="btn" id="reload" type="button">Refresh</button>
+    <button class="btn primary" id="shareBtn" type="button">Share a chat</button>
+  </header>
+
+  <div class="counts" id="counts"></div>
+
+  <div class="grid">
+    <section>
+      <h2>Activity</h2>
+      <div class="chips" id="chips"></div>
+      <div id="activity"><p class="spin">Loading…</p></div>
+      <p class="note" id="inboxNote"></p>
+    </section>
+    <aside>
+      <h2>Friends</h2>
+      <div id="friends"></div>
+      <p class="note">Pair with someone new: <code>carry friend add &lt;their email&gt;</code></p>
+    </aside>
+  </div>
+</div>
+
+<dialog id="shareDlg">
+  <form method="dialog" id="shareForm">
+    <h3>Share a chat</h3>
+    <label for="chat">Chat</label>
+    <select id="chat"></select>
+    <label>To paired friends (their carry inbox)</label>
+    <div class="checks" id="friendChecks"></div>
+    <label for="emails">Or by email (Google sends them a link), comma separated</label>
+    <input type="text" id="emails" placeholder="riya@example.com">
+    <div class="checks"><label><input type="checkbox" id="link"> Anyone with the link can open it</label></div>
+    <p class="meta" id="shareSum"></p>
+    <pre id="shareOut" hidden></pre>
+    <div class="dact"><button class="btn" value="cancel" type="button" data-close>Close</button><button class="btn primary" id="shareGo" type="submit">Send</button></div>
+  </form>
+</dialog>
+
+<dialog id="openDlg">
+  <form method="dialog" id="openForm">
+    <h3 id="openTitle">Open</h3>
+    <p class="meta" id="openSum"></p>
+    <pre id="openOut" hidden></pre>
+    <div class="dact"><button class="btn" type="button" id="copyResume" hidden>Copy resume command</button><button class="btn" type="button" data-close>Close</button><button class="btn primary" id="openGo" type="submit">Open</button></div>
+  </form>
+</dialog>
+
+<script>
+// The token comes in the URL fragment (never sent to the server or logged); keep it for reloads, then hide it.
+let token = location.hash.slice(1);
+try { if (token) sessionStorage.setItem('carry-token', token); else token = sessionStorage.getItem('carry-token') || ''; } catch {}
+history.replaceState(null, '', '/');
+
+const $ = id => document.getElementById(id);
+const TOOLS = { claude_code: 'Claude Code', claude_app: 'Claude app', codex: 'Codex', codex_app: 'Codex app', chat: 'Chat app (files to attach)' };
+const state = { data: null, inbox: null, inboxErr: '', filter: 'all' };
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Carry-Token': token, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null && v !== false) k === 'on' ? Object.entries(v).forEach(([ev, f]) => e.addEventListener(ev, f)) : e.setAttribute(k, v === true ? '' : v);
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k);
+  return e;
+}
+function ago(ms) {
+  if (!ms) return 'date not recorded';
+  const s = (Date.now() - ms) / 1000;
+  return s < 90 ? 'just now' : s < 3600 ? `${Math.round(s / 60)}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`;
+}
+
+// One list of everything, newest first: what you sent (shared) and what you received (inbox).
+function rows() {
+  const out = [];
+  for (const s of state.data?.shared || []) out.push({ dir: 'sent', ...s });
+  for (const it of state.inbox || []) out.push({ dir: /^return/.test(it.kind) ? 'updated' : 'received', ...it });
+  return out.sort((a, b) => (b.at || 0) - (a.at || 0));
+}
+function sentLine(r) {
+  if (r.via === 'friend') return `to ${r.to.join(', ')}'s inbox`;
+  if (r.via === 'folder') return 'into your synced folder';
+  const who = [...r.to, r.link ? 'anyone with the link' : null].filter(Boolean);
+  return who.length ? `Drive, shared with ${who.join(', ')}` : 'Drive (recipients not recorded)';
+}
+function renderCounts() {
+  const all = rows(), inbox = state.inbox || [];
+  const items = [
+    [new Set((state.data?.shared || []).map(s => s.name)).size, 'chats and projects shared'],
+    [(state.data?.shared || []).filter(s => s.via === 'friend').length, 'sent to friends'],
+    [state.inbox ? inbox.filter(i => !/^return/.test(i.kind)).length : '…', `in your inbox${inbox.some(i => i.isNew) ? ` (${inbox.filter(i => i.isNew).length} new)` : ''}`],
+    [state.inbox ? all.filter(r => r.dir === 'updated').length : '…', 'came back updated'],
+  ];
+  $('counts').replaceChildren(...items.map(([n, l]) => h('div', { class: 'count' }, h('b', {}, String(n)), h('span', {}, l))));
+}
+function renderChips() {
+  const opts = [['all', 'All'], ['sent', 'Sent'], ['received', 'Received'], ['updated', 'Updated']];
+  $('chips').replaceChildren(...opts.map(([k, l]) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.filter === k), on: { click: () => { state.filter = k; render(); } } }, l)));
+}
+function renderActivity() {
+  const list = rows().filter(r => state.filter === 'all' || r.dir === state.filter);
+  if (!list.length) return $('activity').replaceChildren(h('p', { class: 'empty' }, state.filter === 'all' ? 'Nothing shared or received yet. Share a chat to start.' : 'Nothing here.'));
+  $('activity').replaceChildren(...list.map(r => {
+    const kind = r.kind === 'return' ? 'chat' : r.kind === 'return-project' ? 'project' : r.kind;
+    const tags = [h('span', { class: 'tag' }, kind), r.dir === 'updated' && h('span', { class: 'tag up' }, 'updated'), r.isNew && h('span', { class: 'tag new' }, 'new')];
+    const meta = r.dir === 'sent' ? `${sentLine(r)} · ${ago(r.at)}${r.count ? ` · ${r.count} messages` : ''}`
+      : r.dir === 'updated' ? `${r.from} sent it back${r.added != null ? ` with ${r.added} new message(s)` : r.chats != null ? ` (${r.chats} chat(s))` : ''} · ${ago(r.at)}`
+      : `from ${r.from} · ${ago(r.at)}`;
+    let acts = [];
+    if (r.dir !== 'sent') {
+      const sel = h('select', { 'aria-label': 'Open in' }, Object.entries(TOOLS).map(([v, l]) => h('option', { value: v }, l)));
+      acts = [sel, h('button', { class: 'btn small primary', type: 'button', on: { click: () => askOpen(r, sel.value) } }, 'Open')];
+    } else if (/^https:\/\/drive\.google\.com\//.test(r.where || '')) acts = [h('a', { href: r.where, target: '_blank', rel: 'noopener' }, 'Drive')];
+    return h('div', { class: 'row' }, h('div', { class: 'main' }, h('div', { class: 'name' }, r.name), h('div', { class: 'meta' }, meta)), h('div', { class: 'acts' }, tags, acts));
+  }));
+}
+function renderFriends() {
+  const fr = state.data?.friends || [];
+  if (!fr.length) return $('friends').replaceChildren(h('p', { class: 'empty' }, 'No paired friends yet.'));
+  $('friends').replaceChildren(...fr.map(f => {
+    const got = (state.inbox || []).filter(i => i.from === f.name).length;
+    return h('div', { class: 'friend' }, h('div', { class: 'name' }, f.name),
+      h('div', { class: 'meta' }, h('span', {}, `sent ${f.sent.length}`), h('span', {}, state.inbox ? `received ${got}` : 'received …')),
+      h('div', { class: 'meta' }, f.send ? 'you can send' : 'you can\'t send yet', ' · ', f.receive ? 'you receive' : 'waiting for their code'));
+  }));
+}
+function render() {
+  const d = state.data;
+  $('who').textContent = d ? `${d.user || 'not set up'} · ${d.mode === 'drive' ? 'Google Drive' : d.mode === 'folder' ? 'synced folder' : 'run carry setup --web'} · v${d.version}` : '';
+  $('inboxNote').textContent = state.inboxErr || (state.inbox ? '' : 'Checking friends\' inboxes…');
+  $('inboxNote').className = state.inboxErr ? 'note err' : 'note';
+  renderCounts(); renderChips(); renderActivity(); renderFriends();
+}
+async function load() {
+  state.inbox = null; state.inboxErr = '';
+  try { state.data = await api('/api/state'); } catch (e) { $('activity').replaceChildren(h('p', { class: 'err' }, `Couldn't load: ${e.message}. Run carry app again.`)); return; }
+  render();
+  try { state.inbox = await api('/api/inbox'); } catch (e) { state.inbox = []; state.inboxErr = `Couldn't read the inbox: ${e.message}`; }
+  render();
+}
+
+// Share: pick, then a plain confirmation line, then the CLI's own output.
+function openShare() {
+  const d = state.data;
+  $('chat').replaceChildren(...d.chats.map(c => h('option', { value: c.name }, `${c.name}  (${c.harness}${c.shared ? ', shared' : ''})`)));
+  $('friendChecks').replaceChildren(...(d.friends.filter(f => f.send).length ? d.friends.filter(f => f.send).map(f => h('label', {}, h('input', { type: 'checkbox', value: f.name }), f.name)) : [h('span', { class: 'meta' }, 'No paired friends yet.')]));
+  $('emails').value = ''; $('link').checked = false; $('shareOut').hidden = true; $('shareGo').disabled = false; $('shareGo').textContent = 'Send';
+  shareSummary(); $('shareDlg').showModal();
+}
+function shareTarget() {
+  return { chat: $('chat').value, to: [...$('friendChecks').querySelectorAll('input:checked')].map(i => i.value),
+    emails: $('emails').value.split(',').map(s => s.trim()).filter(Boolean), link: $('link').checked };
+}
+function shareSummary() {
+  const t = shareTarget(), who = [...t.to, ...t.emails, t.link ? 'anyone with the link' : null].filter(Boolean);
+  $('shareSum').textContent = who.length ? `Send "${t.chat}" to ${who.join(', ')}? Secrets are redacted before it leaves this computer.` : 'Pick at least one friend, email or the link option.';
+  $('shareGo').disabled = !who.length;
+}
+$('shareForm').addEventListener('input', shareSummary);
+$('shareForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('shareGo').disabled = true; $('shareGo').textContent = 'Sending…';
+  try { const r = await api('/api/share', shareTarget()); show($('shareOut'), r.ok ? r.out : `${r.err || r.out}`, !r.ok); if (r.ok) load(); }
+  catch (err) { show($('shareOut'), err.message, true); }
+  $('shareGo').textContent = 'Send again';
+  $('shareGo').disabled = false;
+});
+
+// Open: says where it writes and which tool, then runs it.
+let pending = null;
+function askOpen(r, to) {
+  pending = { n: r.n, name: r.name, to };
+  $('openTitle').textContent = `Open "${r.name}"`;
+  $('openSum').textContent = to === 'chat' ? `carry writes handoff.md and transcript.md, shows them in your file manager and copies a prompt to paste into a chat app.`
+    : `carry writes it as a new ${TOOLS[to]} session in ${state.data.cwd}${/_app$/.test(to) ? ' and opens the app' : '. You get the command that resumes it'}. ${r.dir === 'updated' ? 'If you kept working on your copy, theirs opens next to it.' : ''}`;
+  $('openOut').hidden = true; $('copyResume').hidden = true; $('openGo').disabled = false; $('openGo').hidden = false;
+  $('openDlg').showModal();
+}
+$('openForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('openGo').disabled = true; $('openGo').textContent = 'Opening…';
+  try {
+    const r = await api('/api/open', pending);
+    const text = [r.out, r.err].filter(Boolean).join('\n');
+    show($('openOut'), text, !r.ok);
+    const cmd = (text.match(/resume with: (.+)$/m) || [])[1];
+    if (cmd) { $('copyResume').hidden = false; $('copyResume').onclick = () => navigator.clipboard.writeText(cmd.trim()).then(() => { $('copyResume').textContent = 'Copied'; }, () => {}); }
+    if (r.ok) { $('openGo').hidden = true; load(); }
+  } catch (err) { show($('openOut'), err.message, true); }
+  $('openGo').textContent = 'Open'; $('openGo').disabled = false;
+});
+function show(pre, text, bad) { pre.hidden = false; pre.textContent = text || (bad ? 'Failed.' : 'Done.'); pre.style.color = bad ? '#ffb4a8' : ''; }
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+$('shareBtn').addEventListener('click', () => state.data && openShare());
+$('reload').addEventListener('click', load);
+setInterval(() => api('/api/ping', {}).catch(() => {}), 20e3);
+load();
+</script>
+</body>
+</html>

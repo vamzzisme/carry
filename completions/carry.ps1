@@ -5,7 +5,7 @@ Register-ArgumentCompleter -Native -CommandName carry, carry.cmd, carry.ps1 -Scr
   $i = if ($word) { $w.Count - 1 } else { $w.Count }
   $prev = if ($i -ge 1) { $w[$i - 1] } else { '' }
   $cmd = if ($w.Count -gt 1) { $w[1] } else { '' }
-  $list = if ($i -eq 1) { 'setup', 'install-skill', 'list', 'name', 'share', 'projects', 'note', 'friend', 'friends', 'inbox', 'return', 'install-hook', 'sync', 'packs', 'open', 'mcp', 'update', 'doctor', 'completion' }
+  $list = if ($i -eq 1) { 'setup', 'install-skill', 'list', 'name', 'share', 'projects', 'note', 'friend', 'friends', 'inbox', 'return', 'install-hook', 'sync', 'packs', 'open', 'app', 'mcp', 'update', 'doctor', 'completion' }
     elseif ($prev -eq '--to') { if ($cmd -eq 'open') { 'claude_code', 'claude_app', 'codex', 'codex_app', 'opencode', 'cursor', 'pi', 'chat', 'here' } else { carry __names friends 2>$null } }
     elseif ($prev -eq '--project') { carry __names projects 2>$null }
     elseif ($word -like '-*') { '--to', '--with', '--link', '--handoff', '--project', '--chats', '--add', '--skip', '--related', '--dir', '--auto-return', '--no-resume', '--web', '--as' }
