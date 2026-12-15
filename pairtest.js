@@ -57,6 +57,9 @@ assert(!sealed.includes('payment') && sealed.includes('carry_sealed'), 'inbox/pa
 
 // --- B picks it from the inbox and continues on B's account ---
 assert.match(carry('B', 'inbox'), /1\. fix-the-payment-retry-bug\s+chat from A .* NEW/);
+const asText = JSON.parse(carry('B', 'open', '1', '--to', 'here', '--json')); // what carry app uses for web chats and downloads
+assert(asText.handoff && /payment/.test(asText.transcript), 'inbox item as text');
+assert(JSON.parse(carry('B', 'history', '--json')).some(e => e.what === 'opened' && e.from === 'A'), 'open from a friend logged');
 const openB = carry('B', 'open', '1', '--to', 'claude_code', '--no-resume');
 assert.match(openB, /carry return fix-the-payment-retry-bug/);
 const bId = newId(openB);

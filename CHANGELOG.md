@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (0.5.0)
+- `carry app` redesigned: sidebar with Home, Projects, Chats, Inbox, Friends and History; search; light and dark; a
+  (?) tip on every section; links to the website, docs, privacy, terms and GitHub.
+- Projects and chats are easier to tell apart: project cards with folder, chats, memory notes and tools; chat rows
+  with the tool, the project and the share state. The share dialog says exactly what goes.
+- Share links in the page are clickable and open in a new tab.
+- Open an inbox item in the ChatGPT app (as a Codex session with full history, on a Mac with the app installed),
+  in ChatGPT or claude.ai on the web (handoff copied, new tab opened), or download handoff.md and transcript.md.
+- Pair with a friend from the page (make a code or paste one) and send borrowed work back with one click.
+- "Changed since shared" on chats and projects, with Send again.
+- `carry history` (and the History page): shares, sends, opens, returns and pairings, last 200, on this computer.
+- `--json` on `carry projects` and `carry history`; `carry open --to here --json`.
+
 ## 0.4.6 (2026-12-11)
 - `carry app`: a local page (opens in your browser) that shows what you shared, to whom and when, what friends sent
   you and what came back UPDATED, your paired friends and counts. Share a chat and open inbox items from it.

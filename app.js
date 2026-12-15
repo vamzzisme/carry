@@ -8,6 +8,7 @@ const { openTarget } = require('./system');
 const CARRY = path.join(__dirname, 'carry.js');
 const PAGE = path.join(__dirname, 'app.html');
 const TOOLS = ['claude_code', 'claude_app', 'codex', 'codex_app', 'chat'];
+const AS_TEXT = ['chatgpt_web', 'claude_web', 'files']; // the page gets the handoff text: to paste into a web chat, or to download
 const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
 const HEARTBEAT = 90e3, IDLE = 30 * 60e3; // page pings every 20 s; quit when it stops, or after 30 min without a real request
 
@@ -23,6 +24,18 @@ function carry(args, timeout = 3 * 60e3) {
   });
 }
 const json = async args => { const r = await carry(args); try { return JSON.parse(r.out); } catch { throw new Error(r.err || r.out || 'carry failed'); } };
+// Which desktop apps are installed. On this Mac ChatGPT.app is bundle com.openai.codex and handles codex:// links, so a
+// chat written as a Codex session opens in the ChatGPT app. ponytail: macOS only; elsewhere null and the page shows every target.
+function apps() {
+  if (process.platform !== 'darwin') return null;
+  const has = n => ['/Applications', path.join(os.homedir(), 'Applications')].some(d => fs.existsSync(path.join(d, n)));
+  return { chatgpt: has('ChatGPT.app') || has('Codex.app'), claude: has('Claude.app') };
+}
+// Chats and projects you opened from a friend and can send back (`carry return`).
+function borrowed(c) {
+  return [...Object.entries(c.borrowed || {}).map(([key, b]) => ({ name: (c.names || {})[key] || b.name, owner: b.owner, at: b.at, project: false })),
+    ...Object.entries(c.borrowedProjects || {}).map(([name, b]) => ({ name, owner: b.owner, at: b.at, project: true }))].sort((a, b) => b.at - a.at);
+}
 function config() { try { return JSON.parse(fs.readFileSync(path.join(os.homedir(), '.carry', 'config.json'), 'utf8')); } catch { return {}; } }
 
 // The checks every API request must pass. Exported so the test can call it without a server.
@@ -37,7 +50,7 @@ function allowed(req, { token, port }) {
 
 function serve(args = []) {
   const token = crypto.randomBytes(24).toString('base64url');
-  const known = { chats: [], friends: [] }; // names the page may act on: only what this server itself sent it
+  const known = { chats: [], friends: [], projects: [], borrowed: [] }; // names the page may act on: only what this server itself sent it
   let lastPing = Date.now(), lastUse = Date.now(), port;
 
   const body = req => new Promise((resolve, reject) => {
@@ -49,26 +62,51 @@ function serve(args = []) {
 
   const routes = {
     'GET /api/state': async () => {
-      const [chats, shared, friends] = await Promise.all([json(['list', '--json', '-n', '40']), json(['packs', '--json']), json(['friends', '--json'])]);
-      known.chats = chats.map(c => c.name); known.friends = friends.map(f => f.name);
-      const c = config();
-      return { user: c.user || null, mode: c.web ? 'drive' : c.folder ? 'folder' : null, cwd: process.cwd(), version: require('./package.json').version, chats, shared, friends };
+      const [chats, shared, friends, projects, history] = await Promise.all([json(['list', '--json', '-n', '60']), json(['packs', '--json']),
+        json(['friends', '--json']), json(['projects', '--json']), json(['history', '--json'])]);
+      const c = config(), back = borrowed(c);
+      known.chats = chats.map(x => x.name); known.friends = friends.map(f => f.name); known.projects = projects.map(p => p.name);
+      known.borrowed = back.map(b => `${b.project}:${b.name}`);
+      return { user: c.user || null, mode: c.web ? 'drive' : c.folder ? 'folder' : null, cwd: process.cwd(), version: require('./package.json').version,
+        apps: apps(), chats, shared, friends, projects, history, borrowed: back };
     },
     'GET /api/inbox': () => json(['inbox', '--json']),
     'POST /api/share': async b => {
-      if (!known.chats.includes(b.chat)) throw new Error('Unknown chat. Reload the page.');
+      if (b.project ? !known.projects.includes(b.project) : !known.chats.includes(b.chat)) throw new Error(`Unknown ${b.project ? 'project' : 'chat'}. Reload the page.`);
       const to = [].concat(b.to || []), emails = [].concat(b.emails || []);
       if (to.some(f => !known.friends.includes(f))) throw new Error('Unknown friend. Reload the page.');
       if (emails.some(e => !EMAIL.test(e))) throw new Error('That email looks wrong.');
       if (!to.length && !emails.length && !b.link) throw new Error('Pick a friend, an email or a link.');
-      return carry(['share', b.chat, ...(to.length ? ['--to', to.join(',')] : []), ...(emails.length ? ['--with', emails.join(',')] : []), ...(b.link ? ['--link'] : [])]);
+      return carry(['share', ...(b.project ? ['--project', b.project] : [b.chat]), ...(to.length ? ['--to', to.join(',')] : []), ...(emails.length ? ['--with', emails.join(',')] : []), ...(b.link ? ['--link'] : [])]);
     },
     'POST /api/open': async b => {
-      if (!TOOLS.includes(b.to)) throw new Error('Unknown tool.');
+      if (!TOOLS.includes(b.to) && !AS_TEXT.includes(b.to)) throw new Error('Unknown tool.');
       const item = (config().lastInbox || [])[Number(b.n) - 1];
       if (!Number.isInteger(b.n) || !item || item.name !== b.name) throw new Error('The inbox changed. Reload the page.');
+      if (AS_TEXT.includes(b.to)) { // chats: handoff + transcript; projects: brief + latest chat
+        const r = await carry(['open', String(b.n), '--to', 'here', '--json']);
+        if (!r.ok) return r;
+        const t = JSON.parse(r.out);
+        return { ok: true, handoff: t.handoff || '', transcript: t.transcript || '' };
+      }
       // Coding tools: write the session and return the resume command (no terminal here to run it in). Apps open themselves.
       return carry(['open', String(b.n), '--to', b.to, ...(/^(claude_code|codex)$/.test(b.to) ? ['--no-resume'] : [])], 5 * 60e3);
+    },
+    'POST /api/pair': async b => { // invite: a name or email, prints a code to send. code: a friend's code, pairs and may print one back
+      if (b.code != null) {
+        const code = String(b.code).trim();
+        if (!/^carry[12]\.\S+$/.test(code) || code.length > 4000) throw new Error('That doesn\'t look like a carry pairing code. Copy all of it again.');
+        const r = await carry(['friend', 'add', code]);
+        return { ...r, reply: (r.out.match(/carry[12]\.\S+/) || [])[0] || null };
+      }
+      const who = String(b.invite || '').trim();
+      if (!who || who.length > 80 || /^[-]|^carry[12]\./.test(who) || /[\r\n]/.test(who)) throw new Error('Type their name or email.');
+      const r = await carry(['friend', 'add', who]);
+      return { ...r, code: (r.out.match(/carry[12]\.\S+/) || [])[0] || null };
+    },
+    'POST /api/return': async b => {
+      if (!known.borrowed.includes(`${!!b.project}:${b.name}`)) throw new Error('Nothing to return by that name. Reload the page.');
+      return carry(['return', ...(b.project ? ['--project', b.name] : [b.name])]);
     },
     'POST /api/ping': async () => ({ ok: true }),
   };
