@@ -1,6 +1,6 @@
 # Status — Shared Project Brain
 
-Last updated: 2026-12-11 · Stage: **carry 0.4.5 released; `carry app` built, unreleased** (branch `claude/desktop-app-1b6e5e`: local browser page for shares, inbox, friends with Share/Open buttons, `--json` on list/packs/friends/inbox, link shares record `to`/`at`; plan in `docs/notes/desktop-app.md`). npm trusted publishing is on (2026-11-17): a pushed `v*` tag publishes via `.github/workflows/publish.yml`; not yet exercised by a release.
+Last updated: 2026-12-15 · Stage: **carry 0.4.6 released** (`carry app`: local browser page for shares, inbox, friends with Share/Open buttons; `--json` on list/packs/friends/inbox; link shares record `to`/`at`; plan in `docs/notes/desktop-app.md`). Released by pushing tag `v0.4.6`: first release through npm trusted publishing (`.github/workflows/publish.yml`), on 2026-12-15 after re-creating the expired npm trusted publisher (needs owner `vamzzisme`, repo `carry`, workflow `publish.yml`, permission "npm publish" ticked). npm, GitHub Release with carry.mcpb and MCP Registry all at 0.4.6; `node verify.js` 12/12.
 Positioning (7 Nov): "AirDrop for AI chats and projects", serverless (no carry server, own Google Drive). Build log at the bottom.
 Notion page: https://app.notion.com/p/40e08c931db68187a8f8e7d3a41971ce (older than this file; this file wins)
 
@@ -250,7 +250,7 @@ Without Drive for desktop, carry must call the Google Drive API itself → needs
 ## Next steps (open items; `docs/ROADMAP.md` is the source of truth)
 Done: Umami + Google sign-in published (7 Nov), plugin, .mcpb, registry, 0.4.0 to 0.4.4 releases, `carry mcp`, `carry install-skill`, npm publish as `@heyvamz/carry`.
 1. [x] Release 0.4.5 (site SEO and security headers, tagline), done 2026-11-17
-1b. [ ] `carry app`: merge, try Open on a real inbox item (not yet clicked in a browser), release as 0.4.6
+1b. [ ] `carry app`: try Open on a real inbox item (not yet clicked in a browser); MCP tool to start the page (needs a detached start)
 2. [ ] Two-person test: share by email, friend opens the private link via browser download
 3. [ ] Test friends over real Google Drive with two accounts
 4. [ ] Try the MCP connector inside Claude Desktop, Codex and Cursor; submit the plugin at claude.ai/directory/manage
@@ -258,7 +258,7 @@ Done: Umami + Google sign-in published (7 Nov), plugin, .mcpb, registry, 0.4.0 t
    The directory blocked: .mcpb (no longer accepted), files that look like secrets (drive.js, test keys), and local MCP
    servers from non-Verified organizations. Later: Request verified (needs a proven own domain), then add `mcpServers` back.
    claude.ai / Desktop chat ignore a plugin's local MCP anyway; Desktop chat gets carry via the `.mcpb` from the site.)
-5. [ ] Close the two GitHub secret-scanning alerts; npm trusted publisher for `@heyvamz/carry` is set up (2026-11-17)
+5. [ ] Close the two GitHub secret-scanning alerts; npm trusted publisher for `@heyvamz/carry` works (re-created 2026-12-15)
 6. [ ] `carry sync` refreshes project packs; automatic sync (SessionEnd hook, scheduled `carry sync`)
 7. [ ] `carry open --temp`; optional code snapshot in packs; received copies in own Drive (`received/`)
 8. [ ] Test `--to codex` with the Codex CLI (unverified in ROADMAP; carry for Codex is covered by CI smoke test only)
