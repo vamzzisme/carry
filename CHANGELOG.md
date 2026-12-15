@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1 (2026-12-15)
+- Fixed: sharing a chat by link for the first time failed with "emails is not iterable" (carry app and `carry share --link`).
+- Fixed: `carry setup --with <emails>` could overwrite your paired friends. Those emails are now kept separately, and
+  older configs are moved over on their own.
+- Open your own chat in another AI tool on the same computer, no share needed: `carry open <chat> --to codex_app`
+  (the ChatGPT app), `claude_app`, `codex` and so on, or "Open in…" on any chat in carry app. It opens in the chat's
+  own project folder.
+- carry app: plainer headings (Inter); the display font is kept for the logo only.
+
 ## 0.5.0 (2026-12-15)
 - `carry app` redesigned: sidebar with Home, Projects, Chats, Inbox, Friends and History; search; light and dark; a
   (?) tip on every section; links to the website, docs, privacy, terms and GitHub.

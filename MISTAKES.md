@@ -61,3 +61,10 @@
 - Symptom: `AssertionError: rebinding host 200 !== 403`
 - Cause: fetch (undici) drops forbidden headers like Host, so the request went out with the real host
 - Rule: test Host (and other forbidden headers) with `http.get`/`http.request`; keep fetch for the rest
+
+## Changed the shape of a config key without migrating every reader
+- When: 0.4.0 turned `c.friends` from the `setup --with` email list into the paired-friends object (carry.js).
+- Did: left `publish()` falling back to `c.friends` as default emails, and `setup --with` still writing an array into it.
+- Symptom: carry app "Anyone with the link" on a never-shared chat failed with `emails is not iterable` (drive.share got the object); `setup --with` would have wiped paired friends and their keys.
+- Cause: one key, two meanings; no migration in `load()`.
+- Rule: when a config key changes shape, give the old meaning a new key, migrate it in `load()`, and grep every `c.<key>` reader before shipping.

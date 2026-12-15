@@ -38,7 +38,7 @@
 
     <main class="page">
       <div class="col doc">
-        <span class="label">Docs · v0.5.0</span>
+        <span class="label">Docs · v0.5.1</span>
         <h1 style="margin-top:12px" data-plain>carry docs</h1>
         <p class="lede">Everything carry does, with the exact commands. carry runs on your computer and shares through your own Google Drive or a synced folder. There is no carry account.</p>
 
@@ -162,6 +162,7 @@ stacked-reveal-effect    codex         3d ago
 
         <h2 id="open" data-toc="Open and continue">Open and continue</h2>
         <p><code>carry open &lt;name | file.carry | Drive link | inbox number&gt; --to &lt;target&gt;</code></p>
+        <p>The name can also be one of your own chats on this computer: <code>carry open auth-bug --to codex_app</code> moves a Claude Code chat into the ChatGPT app (or the other way round) without sharing it. It opens in the chat's own project folder; the original stays as it is. In <code>carry app</code> this is <em>Open in…</em> on any chat.</p>
         <div class="table-wrap"><table>
           <tr><th>--to</th><th>What happens</th></tr>
           <tr><td><code>claude_code</code></td><td>Loaded as a real Claude Code session, full history, and opened in your terminal. No <code>claude</code> command? carry runs it with npx.</td></tr>
@@ -317,7 +318,7 @@ args = ["/c", "npx", "-y", "@heyvamz/carry@latest", "mcp"]</div></div></div>
       </div>
     </main>
   </div>
-  <vxmz-signature product="carry" version="v0.5.0" accent="#c2674b" icon="/favicon.svg"></vxmz-signature>
+  <vxmz-signature product="carry" version="v0.5.1" accent="#c2674b" icon="/favicon.svg"></vxmz-signature>
   <script src="https://thevxmzstudio.vercel.app/kit/signature.js" defer></script>
   <script src="/main.js?v=24"></script>
 </body>
