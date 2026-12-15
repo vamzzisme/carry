@@ -7,102 +7,228 @@
 <link href="https://api.fontshare.com/v2/css?f[]=boska@500,600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbfaf7;--soft:#f1efe8;--soft-2:#e8e5dc;--ink:#11120f;--muted:#60635b;--line:rgba(17,18,15,.11);--accent:#c2674b;--accent-ink:#8f3d27;
-  --deep:#2a1a14;--deep-2:#37231b;--display:Boska,"Bodoni Moda",Georgia,serif;--body:Inter,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root{--bg:#f7f4ee;--card:#fffdf9;--soft:#f1ece3;--soft-2:#e7e0d4;--ink:#1a1612;--muted:#6b645b;--line:rgba(26,22,18,.09);--accent:#c2674b;--accent-ink:#8f3d27;
+  --accent-soft:#f6e4dc;--deep:#2a1a14;--deep-2:#3a261d;--ok:#3f8f5b;--display:Boska,"Bodoni Moda",Georgia,serif;--body:Inter,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+  --shadow:0 1px 2px rgba(26,22,18,.04),0 8px 24px rgba(26,22,18,.05)}
+[data-theme=dark]{--bg:#15110e;--card:#1e1814;--soft:#29211b;--soft-2:#352b23;--ink:#f3ebe3;--muted:#a89d92;--line:rgba(243,235,227,.1);--accent:#d9805f;--accent-ink:#efa587;
+  --accent-soft:#3a241b;--shadow:none}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
-.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 64px}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
-.brand{display:flex;align-items:center;gap:8px;font:600 28px/1 var(--display);color:var(--ink)}
-.mark{color:var(--accent)}.mark path{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.who{color:var(--muted);font-size:13px}
-header .sp{flex:1}
-.btn{font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.04em;border:0;border-radius:2px;padding:11px 14px;cursor:pointer;background:var(--soft);color:var(--ink)}
-.btn:active{transform:scale(.98)}.btn.primary{background:var(--accent);color:#fffaf5}.btn:disabled{opacity:.5;cursor:default}
-.btn.small{padding:7px 10px;font-size:11px}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body)}
 a{color:var(--accent-ink)}
-.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:32px}
-.count{background:var(--bg);padding:16px}
-.count b{display:block;font:600 34px/1.1 var(--display)}
-.count span{font:500 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.grid{display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:start}
-h2{font:600 13px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.chip{font:500 12px/1 var(--mono);border:1px solid var(--line);background:transparent;border-radius:2px;padding:7px 10px;cursor:pointer;color:var(--muted)}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;padding:22px 16px;border-right:1px solid var(--line);overflow:auto}
+.brand{display:flex;align-items:center;gap:8px;font:600 30px/1 var(--display);padding:0 10px 18px}
+.mark{color:var(--accent)}.mark path{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:12px;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:500;color:var(--muted);text-align:left}
+.nav button:hover{background:var(--soft);color:var(--ink)}
+.nav button[aria-current=page]{background:var(--soft-2);color:var(--ink)}
+.nav .badge{margin-left:auto;background:var(--accent);color:#fff;font:600 11px/1 var(--mono);padding:3px 6px;border-radius:99px}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.promo{margin-top:18px;background:var(--soft);border-radius:14px;padding:16px}
+.promo b{display:block;font:600 19px/1.15 var(--display);margin-bottom:6px}
+.promo p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.side .sp{flex:1}
+.me{display:flex;align-items:center;gap:10px;padding:12px 8px;border-top:1px solid var(--line);margin-top:12px}
+.me small{display:block;color:var(--muted);font-size:12px}
+.links{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 8px 0;font-size:12px}
+.links a{color:var(--muted);text-decoration:none}.links a:hover{color:var(--ink);text-decoration:underline}
+/* main */
+main{padding:26px 30px 60px;min-width:0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.hello h1{font:600 32px/1.1 var(--display);margin:0}
+.hello p{margin:4px 0 0;color:var(--muted)}
+.top .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;width:min(320px,100%)}
+.search input{border:0;background:none;outline:none;padding:11px 0;width:100%;color:var(--ink);font:inherit}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:12px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer}
+.btn{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--soft);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--soft-2)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:default}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn.primary{background:var(--accent);color:#fff}
+.btn.small{padding:6px 10px;font-size:12px;border-radius:8px}.btn.ghost{background:none;border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;width:100%}
+.stat .dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);flex:none}
+.stat b{display:block;font:600 28px/1 var(--display)}
+.stat span{color:var(--muted);font-size:13px}
+.stat .go{margin-left:auto;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.head h2{font:600 17px/1.2 var(--body);margin:0;display:flex;align-items:center;gap:8px}
+.head .sp{flex:1}
+.more{border:0;background:none;cursor:pointer;color:var(--ink);font-weight:500;font-size:13px}
+.projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.proj{border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:var(--card);text-align:left;display:flex;flex-direction:column;gap:8px;min-width:0}
+.proj:hover{border-color:var(--accent)}
+.proj .pi{width:38px;height:38px;border-radius:10px;background:var(--deep);color:#f3e9e2;display:grid;place-items:center}
+.proj b{font-size:15px;overflow-wrap:anywhere}
+.proj .folder{font:12px var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font:500 11px/1 var(--body);padding:5px 8px;border-radius:99px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.tag.cc{background:#f6e4dc;color:#8f3d27}.tag.cx{background:#e6e6e1;color:#2b2b28}
+[data-theme=dark] .tag.cc{background:#3a241b;color:#efa587}[data-theme=dark] .tag.cx{background:#2e2e2a;color:#dcdcd5}
+.tag.up{background:var(--accent);color:#fff}.tag.new{background:var(--ink);color:var(--bg)}.tag.warn{background:#fbecc8;color:#7a5410}
+[data-theme=dark] .tag.warn{background:#3d3115;color:#f0cf7c}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:500;color:var(--muted)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .tool{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font:600 11px var(--mono)}
+.tool.cc{background:#f6e4dc;color:#8f3d27}.tool.cx{background:#e6e6e1;color:#2b2b28}.tool.pj{background:var(--deep);color:#f3e9e2}
+[data-theme=dark] .tool.cc{background:#3a241b;color:#efa587}[data-theme=dark] .tool.cx{background:#2e2e2a;color:#dcdcd5}
 .row .main{flex:1;min-width:0}
-.name{font:500 14px/1.35 var(--mono);overflow-wrap:anywhere}
-.meta{color:var(--muted);font-size:13px}
-.tag{font:500 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:4px 6px;border-radius:2px;background:var(--soft-2);color:var(--muted);white-space:nowrap}
-.tag.up{background:var(--accent);color:#fffaf5}.tag.new{background:var(--ink);color:var(--bg)}
+.name{font-weight:600;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:12.5px}
 .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-select,input[type=text],input[type=email]{font:14px var(--body);padding:8px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink);max-width:100%}
-.friend{padding:12px 0;border-bottom:1px solid var(--line)}
-.friend .meta span{margin-right:10px}
-.empty{color:var(--muted);padding:16px 0}
-.note{color:var(--muted);font-size:13px;margin-top:10px}
-dialog{border:1px solid var(--line);border-radius:4px;padding:24px;max-width:min(520px,calc(100vw - 32px));width:100%;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(17,18,15,.35)}
-dialog h3{font:600 24px/1.2 var(--display);margin:0 0 16px}
-label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
-.checks label{display:flex;gap:8px;align-items:center;color:var(--ink);margin:6px 0;font-size:14px}
-.dact{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
-pre{background:var(--deep);color:#f3e9e2;font:12px/1.5 var(--mono);padding:12px;border-radius:2px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
-.err{color:#a3261b}
-.spin{color:var(--muted);font:12px var(--mono)}
-@media (max-width:760px){.grid{grid-template-columns:1fr}.counts{grid-template-columns:repeat(2,1fr)}.row{flex-wrap:wrap}.acts{width:100%;justify-content:flex-start}}
+.pair{background:var(--deep);color:#f3e9e2;border-color:transparent}
+.pair h3{font:600 22px/1.15 var(--display);margin:6px 0}
+.pair p{color:#cdb9ad;margin:0 0 14px;font-size:13px}
+.pair .btn{background:#f7f0ea;color:#2a1a14}
+.friend{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.friend:first-child{border-top:0}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:13px;flex:none}
+.state{display:inline-flex;align-items:center;gap:5px}.state i{width:7px;height:7px;border-radius:50%;background:var(--soft-2);display:inline-block}.state i.on{background:var(--ok)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:500;font-size:13px}
+.quick button:hover{border-color:var(--accent)}
+.empty{color:var(--muted);padding:10px 0}
+.note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.err{color:#b3261e}
+.group{margin-bottom:18px}
+.group h3{font:600 15px/1.2 var(--body);margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.tl{border-left:2px solid var(--soft-2);margin-left:6px;padding-left:16px}
+.tl .ev{position:relative;padding:8px 0}
+.tl .ev::before{content:"";position:absolute;left:-22px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+/* help tips: hover or keyboard focus */
+.help:empty::before{content:"?"}
+.help{border:1px solid var(--line);background:var(--card);color:var(--muted);width:18px;height:18px;border-radius:50%;font:600 11px/1 var(--body);cursor:help;position:relative;padding:0;display:inline-grid;place-items:center}
+.help:hover::after,.help:focus-visible::after{content:attr(data-tip);position:absolute;z-index:20;left:-10px;top:calc(100% + 8px);width:max-content;max-width:260px;
+  background:var(--ink);color:var(--bg);font:400 12.5px/1.45 var(--body);padding:9px 11px;border-radius:8px;text-align:left;white-space:normal;box-shadow:var(--shadow)}
+/* forms and dialogs */
+select,input[type=text]{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(560px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(26,22,18,.4)}
+dialog h3{font:600 26px/1.15 var(--display);margin:0 0 6px;display:flex;align-items:center;gap:10px}
+label.f{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:16px 0 6px}
+.checks label{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--card)}
+.opts label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opts small{display:block;color:var(--muted)}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px;margin:10px 0 2px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.what{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
+.cmd{display:flex;gap:8px;align-items:center;margin-top:12px}
+.cmd code{flex:1;min-width:0;background:var(--deep);color:#f3e9e2;font:12px/1.5 var(--mono);padding:9px 11px;border-radius:10px;overflow-x:auto;white-space:nowrap}
+.out{background:var(--deep);color:#f3e9e2;font:12px/1.55 var(--mono);padding:12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;margin-top:14px}
+.out a{color:#ffc3ab}
+.out.bad{color:#ffb4a8}
+.dact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.list{max-height:260px;overflow:auto}
+@media (max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media (max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:12px}
+  .brand{padding:0 8px 0 4px;font-size:24px}.nav{flex-direction:row;overflow-x:auto;flex:1 1 100%;order:3}.nav button{padding:8px 10px;white-space:nowrap}
+  .promo,.side .sp{display:none}.me{border:0;margin:0 0 0 auto;padding:0}.me>div{display:none}.links{display:none}main{padding:18px 14px 50px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}.stat{gap:10px}.stat .dot{width:38px;height:38px}.row{flex-wrap:wrap}.acts{width:100%;justify-content:flex-start}.hello h1{font-size:26px}.search{width:100%}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand"><svg class="mark" viewBox="18 14 40 36" width="28" height="26" aria-hidden="true"><path d="M40 21a13 13 0 1 0 0 22"/><path d="M36 32h16m-6-6 6 6-6 6"/></svg>carry</div>
-    <div class="who" id="who"></div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><svg class="mark" viewBox="18 14 40 36" width="30" height="27" aria-hidden="true"><path d="M40 21a13 13 0 1 0 0 22"/><path d="M36 32h16m-6-6 6 6-6 6"/></svg>carry</div>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <div class="promo"><b>Pair with a friend</b><p>Once paired, you send each other chats and projects straight into each other's carry inbox.</p><button class="btn dark small" type="button" data-pair>Pair a friend</button></div>
     <div class="sp"></div>
-    <button class="btn" id="reload" type="button">Refresh</button>
-    <button class="btn primary" id="shareBtn" type="button">Share a chat</button>
-  </header>
+    <div class="me"><span class="av" id="meAv">?</span><div><b id="meName">…</b><small id="meMode"></small></div></div>
+    <div class="links">
+      <a href="https://carry-si.vercel.app" target="_blank" rel="noopener">Website</a>
+      <a href="https://carry-si.vercel.app/docs" target="_blank" rel="noopener">Docs</a>
+      <a href="https://carry-si.vercel.app/privacy" target="_blank" rel="noopener">Privacy</a>
+      <a href="https://carry-si.vercel.app/terms" target="_blank" rel="noopener">Terms</a>
+      <a href="https://github.com/vamzzisme/carry" target="_blank" rel="noopener">GitHub</a>
+      <span class="meta" id="ver"></span>
+    </div>
+  </aside>
 
-  <div class="counts" id="counts"></div>
-
-  <div class="grid">
-    <section>
-      <h2>Activity</h2>
-      <div class="chips" id="chips"></div>
-      <div id="activity"><p class="spin">Loading…</p></div>
-      <p class="note" id="inboxNote"></p>
-    </section>
-    <aside>
-      <h2>Friends</h2>
-      <div id="friends"></div>
-      <p class="note">Pair with someone new: <code>carry friend add &lt;their email&gt;</code></p>
-    </aside>
-  </div>
+  <main>
+    <div class="top">
+      <div class="hello"><h1 id="hello">carry</h1><p>Your chats and projects, ready to hand to anyone, in any AI tool.</p></div>
+      <div class="sp"></div>
+      <label class="search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search projects, chats, friends" aria-label="Search"></label>
+      <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="iconbtn" id="reload" type="button" aria-label="Refresh"><svg class="ico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      <button class="btn dark" type="button" data-share>Share <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div id="view"><p class="empty">Loading…</p></div>
+  </main>
 </div>
 
 <dialog id="shareDlg">
   <form method="dialog" id="shareForm">
-    <h3>Share a chat</h3>
-    <label for="chat">Chat</label>
-    <select id="chat"></select>
-    <label>To paired friends (their carry inbox)</label>
+    <h3>Share <span class="help" tabindex="0" data-tip="carry packs the chat (or project) into one file, replaces secrets like API keys with [REDACTED], and puts it in your own Google Drive or synced folder. carry has no server."></span></h3>
+    <div class="seg" role="group" aria-label="What to share"><button type="button" data-kind="chat">A chat</button><button type="button" data-kind="project">A project</button></div>
+    <label class="f" for="pick" id="pickLabel">Chat</label>
+    <select id="pick" autofocus></select>
+    <div class="what" id="what"></div>
+    <label class="f">To paired friends <span class="help" tabindex="0" data-tip="Goes into their carry inbox, encrypted with a key only the two of you have. They open it with one click in their carry app."></span></label>
     <div class="checks" id="friendChecks"></div>
-    <label for="emails">Or by email (Google sends them a link), comma separated</label>
-    <input type="text" id="emails" placeholder="riya@example.com">
+    <label class="f" for="emails">Or by email <span class="help" tabindex="0" data-tip="Google Drive emails them a link to the file. They need carry to open it: carry open &lt;link&gt;."></span></label>
+    <input type="text" id="emails" placeholder="riya@example.com, sam@example.com" autocomplete="off">
     <div class="checks"><label><input type="checkbox" id="link"> Anyone with the link can open it</label></div>
     <p class="meta" id="shareSum"></p>
-    <pre id="shareOut" hidden></pre>
-    <div class="dact"><button class="btn" value="cancel" type="button" data-close>Close</button><button class="btn primary" id="shareGo" type="submit">Send</button></div>
+    <div class="cmd"><code id="shareCmd"></code><button class="btn small ghost" type="button" data-copy="shareCmd">Copy</button></div>
+    <div class="out" id="shareOut" hidden></div>
+    <div class="dact"><button class="btn" type="button" data-close>Close</button><button class="btn primary" id="shareGo" type="submit">Send</button></div>
   </form>
 </dialog>
 
 <dialog id="openDlg">
   <form method="dialog" id="openForm">
-    <h3 id="openTitle">Open</h3>
+    <h3><span id="openTitle">Open</span> <span class="help" tabindex="0" data-tip="Coding tools get the full chat as a real session you can keep going in. Web chats can't import a chat, so carry copies the handoff summary for you to paste."></span></h3>
+    <p class="meta" id="openFrom"></p>
+    <label class="f">Open in</label>
+    <div class="opts" id="targets"></div>
     <p class="meta" id="openSum"></p>
-    <pre id="openOut" hidden></pre>
-    <div class="dact"><button class="btn" type="button" id="copyResume" hidden>Copy resume command</button><button class="btn" type="button" data-close>Close</button><button class="btn primary" id="openGo" type="submit">Open</button></div>
+    <div class="cmd" id="openCmdRow"><code id="openCmd"></code><button class="btn small ghost" type="button" data-copy="openCmd">Copy</button></div>
+    <div class="out" id="openOut" hidden></div>
+    <div class="dact" id="openActs"><button class="btn" type="button" data-close>Close</button><button class="btn primary" id="openGo" type="submit">Open</button></div>
+  </form>
+</dialog>
+
+<dialog id="pairDlg">
+  <form method="dialog" id="pairForm">
+    <h3>Pair with a friend <span class="help" tabindex="0" data-tip="Pairing swaps two short codes once. Each code holds the address of an encrypted inbox and its key. After that you can send each other chats and projects."></span></h3>
+    <div class="seg" role="group" aria-label="Pairing step"><button type="button" data-step="invite">Invite someone</button><button type="button" data-step="accept">I got a code</button></div>
+    <div id="pairInvite">
+      <label class="f" for="pairWho">Their name or email</label>
+      <input type="text" id="pairWho" autofocus placeholder="riya@example.com" autocomplete="off">
+      <p class="meta">carry makes a code for them. Send it any way you like. They paste it in their carry app (or run <code>carry friend add &lt;code&gt;</code>) and send you their code back.</p>
+    </div>
+    <div id="pairAccept" hidden>
+      <label class="f" for="pairCode">Their pairing code</label>
+      <input type="text" id="pairCode" placeholder="carry2.…" autocomplete="off" spellcheck="false">
+      <p class="meta">Starts with carry2. Paste all of it.</p>
+    </div>
+    <div class="out" id="pairOut" hidden></div>
+    <div class="dact" id="pairActs"><button class="btn" type="button" data-close>Close</button><button class="btn primary" id="pairGo" type="submit">Make code</button></div>
+  </form>
+</dialog>
+
+<dialog id="projDlg">
+  <form method="dialog">
+    <h3 id="projTitle"></h3>
+    <p class="meta" id="projMeta"></p>
+    <div class="list" id="projChats"></div>
+    <p class="note" id="projNote"></p>
+    <div class="dact"><button class="btn" type="button" data-close>Close</button><button class="btn primary" type="button" id="projShare">Share this project</button></div>
   </form>
 </dialog>
 
@@ -113,8 +239,16 @@ try { if (token) sessionStorage.setItem('carry-token', token); else token = sess
 history.replaceState(null, '', '/');
 
 const $ = id => document.getElementById(id);
-const TOOLS = { claude_code: 'Claude Code', claude_app: 'Claude app', codex: 'Codex', codex_app: 'Codex app', chat: 'Chat app (files to attach)' };
-const state = { data: null, inbox: null, inboxErr: '', filter: 'all' };
+const S = { data: null, inbox: null, inboxErr: '', view: 'home', chatFilter: 'all', q: '' };
+const TOOL = { claude_code: ['CC', 'cc', 'Claude Code'], codex: ['CX', 'cx', 'Codex'] };
+const ICONS = {
+  home: '<path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/>', projects: '<path d="M3 6h7l2 2h9v11H3z"/>',
+  chats: '<path d="M4 5h16v11H8l-4 4z"/>', inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',
+  friends: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.7.2 5 2 5 5.4"/>',
+  history: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', share: '<path d="M12 15V4m-4 4 4-4 4 4"/><path d="M5 13v7h14v-7"/>',
+  pair: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5"/><path d="M17 13v7m-3.5-3.5h7"/>', go: '<path d="m9 6 6 6-6 6"/>',
+};
+const icon = (k, size = 18) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ico'); s.setAttribute('width', size); s.innerHTML = ICONS[k]; return s; };
 
 async function api(path, body) {
   const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Carry-Token': token, ...(body ? { 'Content-Type': 'application/json' } : {}) },
@@ -129,136 +263,366 @@ function h(tag, attrs = {}, ...kids) {
   for (const k of kids.flat()) if (k != null && k !== false) e.append(k);
   return e;
 }
+const tip = text => h('span', { class: 'help', tabindex: '0', 'data-tip': text, 'aria-label': text, role: 'note' }, '?');
 function ago(ms) {
   if (!ms) return 'date not recorded';
   const s = (Date.now() - ms) / 1000;
   return s < 90 ? 'just now' : s < 3600 ? `${Math.round(s / 60)}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`;
 }
+const initials = n => (n || '?').split(/[@\s._-]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+const toolBox = harness => { const t = TOOL[harness] || ['AI', 'cx', harness]; return h('span', { class: `tool ${t[1]}`, title: t[2] }, t[0]); };
+const toolTag = harness => { const t = TOOL[harness] || ['', 'cx', harness]; return h('span', { class: `tag ${t[1]}` }, t[2]); };
+const match = (...xs) => !S.q || xs.some(x => (x || '').toLowerCase().includes(S.q));
+// Only Google Drive links become clickable; everything else stays text.
+function linkify(text) {
+  return String(text).split(/(https:\/\/(?:drive|docs)\.google\.com\/[^\s)]+)/).map((part, i) => i % 2 ? h('a', { href: part, target: '_blank', rel: 'noopener' }, part) : part);
+}
+function show(el, text, bad) { el.hidden = false; el.className = bad ? 'out bad' : 'out'; el.replaceChildren(...linkify(text || (bad ? 'Failed.' : 'Done.'))); }
+const q = s => /^[\w.@-]+$/.test(s) ? s : `"${s.replace(/"/g, '\\"')}"`; // for the shown commands only
 
-// One list of everything, newest first: what you sent (shared) and what you received (inbox).
-function rows() {
-  const out = [];
-  for (const s of state.data?.shared || []) out.push({ dir: 'sent', ...s });
-  for (const it of state.inbox || []) out.push({ dir: /^return/.test(it.kind) ? 'updated' : 'received', ...it });
-  return out.sort((a, b) => (b.at || 0) - (a.at || 0));
+// ---------- derived data ----------
+const projOf = () => { const m = {}; for (const p of S.data?.projects || []) for (const c of p.chats) m[c.name] = p.name; return m; };
+const sharedTo = name => (S.data?.shared || []).filter(s => s.name === name);
+function inboxRows() { return (S.inbox || []).map(it => ({ ...it, updated: /^return/.test(it.kind), kindLabel: /project/.test(it.kind) ? 'project' : 'chat' })); }
+function lastActivity() {
+  const times = [...(S.data?.history || []).map(e => e.at), ...(S.data?.shared || []).map(s => s.at), ...(S.inbox || []).map(i => i.at)].filter(Boolean);
+  return times.length ? Math.max(...times) : 0;
 }
-function sentLine(r) {
-  if (r.via === 'friend') return `to ${r.to.join(', ')}'s inbox`;
-  if (r.via === 'folder') return 'into your synced folder';
-  const who = [...r.to, r.link ? 'anyone with the link' : null].filter(Boolean);
-  return who.length ? `Drive, shared with ${who.join(', ')}` : 'Drive (recipients not recorded)';
+function friendLast(name) {
+  const got = (S.inbox || []).filter(i => i.from === name).sort((a, b) => b.at - a.at)[0];
+  const sent = (S.data?.friends.find(f => f.name === name)?.sent || []).slice().sort((a, b) => b.at - a.at)[0];
+  return { got, sent };
 }
-function renderCounts() {
-  const all = rows(), inbox = state.inbox || [];
+
+// ---------- views ----------
+const VIEWS = [['home', 'Home'], ['projects', 'Projects'], ['chats', 'Chats'], ['inbox', 'Inbox'], ['friends', 'Friends'], ['history', 'History']];
+function renderNav() {
+  const fresh = inboxRows().filter(i => i.isNew).length;
+  $('nav').replaceChildren(...VIEWS.map(([k, l]) => h('button', { type: 'button', 'aria-current': S.view === k ? 'page' : null, on: { click: () => go(k) } },
+    icon(k), l, k === 'inbox' && fresh ? h('span', { class: 'badge' }, String(fresh)) : null)));
+}
+function go(v) { S.view = v; render(); window.scrollTo(0, 0); }
+
+function stats() {
+  const d = S.data, ib = inboxRows();
   const items = [
-    [new Set((state.data?.shared || []).map(s => s.name)).size, 'chats and projects shared'],
-    [(state.data?.shared || []).filter(s => s.via === 'friend').length, 'sent to friends'],
-    [state.inbox ? inbox.filter(i => !/^return/.test(i.kind)).length : '…', `in your inbox${inbox.some(i => i.isNew) ? ` (${inbox.filter(i => i.isNew).length} new)` : ''}`],
-    [state.inbox ? all.filter(r => r.dir === 'updated').length : '…', 'came back updated'],
+    ['projects', `${d.projects.length} · ${d.chats.length}`, 'Projects · chats here', 'projects'],
+    ['friends', d.friends.length, 'Paired friends', 'friends'],
+    ['inbox', S.inbox ? ib.filter(i => i.isNew).length : '…', 'New in your inbox', 'inbox'],
+    ['history', lastActivity() ? ago(lastActivity()).replace(' ago', '') : '–', 'Since last activity', 'history'],
   ];
-  $('counts').replaceChildren(...items.map(([n, l]) => h('div', { class: 'count' }, h('b', {}, String(n)), h('span', {}, l))));
+  return h('div', { class: 'stats' }, items.map(([ic, n, l, v]) => h('button', { class: 'card stat', type: 'button', on: { click: () => go(v) } },
+    h('span', { class: 'dot' }, icon(ic, 20)), h('span', {}, h('b', {}, String(n)), h('span', {}, l)), h('span', { class: 'go' }, icon('go')))));
 }
-function renderChips() {
-  const opts = [['all', 'All'], ['sent', 'Sent'], ['received', 'Received'], ['updated', 'Updated']];
-  $('chips').replaceChildren(...opts.map(([k, l]) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.filter === k), on: { click: () => { state.filter = k; render(); } } }, l)));
+function projectCard(p) {
+  const tools = [...new Set(p.chats.map(c => c.harness))];
+  return h('button', { class: 'proj', type: 'button', on: { click: () => openProject(p) } },
+    h('span', { class: 'pi' }, icon('projects', 18)), h('b', {}, p.name), h('span', { class: 'folder', title: p.folder }, p.folder),
+    h('span', { class: 'meta' }, `${p.chats.length} chat${p.chats.length === 1 ? '' : 's'}${p.notes ? ` · ${p.notes} memory note${p.notes === 1 ? '' : 's'}` : ''} · ${ago(p.last)}`),
+    h('span', { class: 'tags' }, tools.map(toolTag), p.sharedAt ? h('span', { class: 'tag' }, 'shared') : null, p.changed ? h('span', { class: 'tag warn' }, `${p.changed} changed`) : null));
 }
-function renderActivity() {
-  const list = rows().filter(r => state.filter === 'all' || r.dir === state.filter);
-  if (!list.length) return $('activity').replaceChildren(h('p', { class: 'empty' }, state.filter === 'all' ? 'Nothing shared or received yet. Share a chat to start.' : 'Nothing here.'));
-  $('activity').replaceChildren(...list.map(r => {
-    const kind = r.kind === 'return' ? 'chat' : r.kind === 'return-project' ? 'project' : r.kind;
-    const tags = [h('span', { class: 'tag' }, kind), r.dir === 'updated' && h('span', { class: 'tag up' }, 'updated'), r.isNew && h('span', { class: 'tag new' }, 'new')];
-    const meta = r.dir === 'sent' ? `${sentLine(r)} · ${ago(r.at)}${r.count ? ` · ${r.count} messages` : ''}`
-      : r.dir === 'updated' ? `${r.from} sent it back${r.added != null ? ` with ${r.added} new message(s)` : r.chats != null ? ` (${r.chats} chat(s))` : ''} · ${ago(r.at)}`
-      : `from ${r.from} · ${ago(r.at)}`;
-    let acts = [];
-    if (r.dir !== 'sent') {
-      const sel = h('select', { 'aria-label': 'Open in' }, Object.entries(TOOLS).map(([v, l]) => h('option', { value: v }, l)));
-      acts = [sel, h('button', { class: 'btn small primary', type: 'button', on: { click: () => askOpen(r, sel.value) } }, 'Open')];
-    } else if (/^https:\/\/drive\.google\.com\//.test(r.where || '')) acts = [h('a', { href: r.where, target: '_blank', rel: 'noopener' }, 'Drive')];
-    return h('div', { class: 'row' }, h('div', { class: 'main' }, h('div', { class: 'name' }, r.name), h('div', { class: 'meta' }, meta)), h('div', { class: 'acts' }, tags, acts));
-  }));
+function chatRow(c, pm) {
+  const sh = sharedTo(c.name), proj = pm[c.name];
+  const state = c.changed ? h('span', { class: 'tag warn', title: 'New messages since you last shared it' }, 'changed since shared')
+    : c.shared || sh.length ? h('span', { class: 'tag' }, 'shared') : null;
+  const to = [...new Set(sh.flatMap(s => s.to || []))];
+  return h('div', { class: 'row' }, toolBox(c.harness),
+    h('div', { class: 'main' }, h('div', { class: 'name' }, c.name),
+      h('div', { class: 'meta' }, [proj ? `in ${proj}` : 'no project', ago(c.mtime), to.length ? `shared with ${to.join(', ')}` : null].filter(Boolean).join(' · '))),
+    h('div', { class: 'acts' }, state, h('button', { class: 'btn small', type: 'button', on: { click: () => openShare('chat', c.name) } }, c.changed ? 'Send again' : 'Share')));
 }
-function renderFriends() {
-  const fr = state.data?.friends || [];
-  if (!fr.length) return $('friends').replaceChildren(h('p', { class: 'empty' }, 'No paired friends yet.'));
-  $('friends').replaceChildren(...fr.map(f => {
-    const got = (state.inbox || []).filter(i => i.from === f.name).length;
-    return h('div', { class: 'friend' }, h('div', { class: 'name' }, f.name),
-      h('div', { class: 'meta' }, h('span', {}, `sent ${f.sent.length}`), h('span', {}, state.inbox ? `received ${got}` : 'received …')),
-      h('div', { class: 'meta' }, f.send ? 'you can send' : 'you can\'t send yet', ' · ', f.receive ? 'you receive' : 'waiting for their code'));
-  }));
+function inboxRow(r) {
+  return h('div', { class: 'row' }, h('span', { class: `tool ${r.kindLabel === 'project' ? 'pj' : 'cc'}` }, r.kindLabel === 'project' ? icon('projects', 16) : icon('chats', 16)),
+    h('div', { class: 'main' }, h('div', { class: 'name' }, r.name),
+      h('div', { class: 'meta' }, r.updated ? `${r.from} sent your ${r.kindLabel} back${r.added != null ? ` with ${r.added} new message(s)` : r.chats != null ? ` (${r.chats} chat(s))` : ''} · ${ago(r.at)}` : `${r.kindLabel} from ${r.from} · ${ago(r.at)}`)),
+    h('div', { class: 'acts' }, r.updated && h('span', { class: 'tag up' }, 'updated'), r.isNew && h('span', { class: 'tag new' }, 'new'),
+      h('button', { class: 'btn small primary', type: 'button', on: { click: () => openItem(r) } }, 'Open')));
 }
+function friendRow(f) {
+  const { got, sent } = friendLast(f.name);
+  const last = got && (!sent || got.at > sent.at) ? `sent you ${got.name} ${ago(got.at)}` : sent ? `you sent ${sent.name} ${ago(sent.at)}` : 'nothing exchanged yet';
+  return h('div', { class: 'friend' }, h('span', { class: 'av' }, initials(f.name)),
+    h('div', { class: 'main', style: 'flex:1;min-width:0' }, h('div', { class: 'name' }, f.name), h('div', { class: 'meta' }, last),
+      h('div', { class: 'meta' }, h('span', { class: 'state' }, h('i', { class: f.send ? 'on' : '' }), f.send ? 'you can send' : 'can\'t send yet'), '  ',
+        h('span', { class: 'state' }, h('i', { class: f.receive ? 'on' : '' }), f.receive ? 'you receive' : 'waiting for their code'))),
+    f.send ? h('button', { class: 'btn small', type: 'button', on: { click: () => openShare('chat', null, f.name) } }, 'Send') : null);
+}
+function list(items, empty) { return items.length ? items : [h('p', { class: 'empty' }, empty)]; }
+
+function viewHome() {
+  const d = S.data, pm = projOf();
+  const projects = d.projects.filter(p => match(p.name, p.folder)).slice(0, 3);
+  const chats = d.chats.filter(c => match(c.name, pm[c.name])).slice(0, 6);
+  const ib = inboxRows().filter(r => match(r.name, r.from)).slice(0, 4);
+  return [stats(), h('div', { class: 'grid' },
+    h('div', { class: 'col' },
+      h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, icon('projects'), 'Your projects', tip('A project is a code folder (a git repo) and every chat you had in it. Sharing a project sends its newest chats, Claude memory notes and CLAUDE.md / AGENTS.md together.')),
+        h('span', { class: 'sp' }), h('button', { class: 'more', type: 'button', on: { click: () => go('projects') } }, 'View all →')),
+        h('div', { class: 'projects' }, list(projects.map(projectCard), 'No projects yet. Start a Claude Code or Codex chat inside a project folder.'))),
+      h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, icon('chats'), 'Recent chats', tip('Chats from Claude Code and Codex on this computer, newest first. "Changed since shared" means there are new messages your friends don\'t have yet.')),
+        h('span', { class: 'sp' }), h('button', { class: 'more', type: 'button', on: { click: () => go('chats') } }, 'View all →')),
+        h('div', {}, list(chats.map(c => chatRow(c, pm)), 'No chats found.')))),
+    h('div', { class: 'col' },
+      h('section', { class: 'card pair' }, h('div', { class: 'meta', style: 'color:#cdb9ad' }, 'Friends'), h('h3', {}, 'Send work, get it back.'),
+        h('p', {}, 'Pair once. Then chats and projects go straight into each other\'s inbox, and come back with their work in it.'),
+        h('button', { class: 'btn small', type: 'button', 'data-pair': '', on: { click: () => openPair() } }, 'Pair a friend →')),
+      h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, 'Inbox', tip('What paired friends sent you. "Updated" means they sent your own chat or project back with their work added.')),
+        h('span', { class: 'sp' }), h('button', { class: 'more', type: 'button', on: { click: () => go('inbox') } }, 'View →')),
+        S.inbox ? h('div', {}, list(ib.map(inboxRow), 'Nothing new.')) : h('p', { class: 'empty' }, S.inboxErr || 'Checking friends\' inboxes…')),
+      h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, 'Friends', tip('No server means no "online" dot. This shows the last thing you exchanged, and whether each side has sent their pairing code.')),
+        h('span', { class: 'sp' }), h('button', { class: 'more', type: 'button', on: { click: () => go('friends') } }, 'View →')),
+        h('div', {}, list(d.friends.filter(f => match(f.name)).slice(0, 4).map(friendRow), 'No paired friends yet.'))),
+      h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, 'Quick actions')),
+        h('div', { class: 'quick' },
+          h('button', { type: 'button', on: { click: () => openShare('chat') } }, icon('chats', 20), 'Share a chat'),
+          h('button', { type: 'button', on: { click: () => openShare('project') } }, icon('projects', 20), 'Share a project'),
+          h('button', { type: 'button', on: { click: () => openPair() } }, icon('pair', 20), 'Pair a friend'),
+          h('button', { type: 'button', on: { click: () => openPair('accept') } }, icon('friends', 20), 'I got a code')))))];
+}
+function viewProjects() {
+  const ps = S.data.projects.filter(p => match(p.name, p.folder, ...p.chats.map(c => c.name)));
+  return [h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, icon('projects'), 'Projects', tip('Found from where your chats ran: each git repo is one project. Click one to see its chats and share it.'))),
+    h('div', { class: 'projects' }, list(ps.map(projectCard), 'No projects match.')))];
+}
+function viewChats() {
+  const pm = projOf(), f = S.chatFilter;
+  const opts = [['all', 'All'], ['shared', 'Shared'], ['changed', 'Changed since shared'], ['claude_code', 'Claude Code'], ['codex', 'Codex']];
+  const cs = S.data.chats.filter(c => match(c.name, pm[c.name]) && (f === 'all' || (f === 'shared' && (c.shared || sharedTo(c.name).length)) || (f === 'changed' && c.changed) || c.harness === f));
+  return [h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, icon('chats'), 'Chats', tip('Each chat has a name carry made from its first message. Rename one in a terminal: carry name <chat> <new name>.'))),
+    h('div', { class: 'chips' }, opts.map(([k, l]) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(f === k), on: { click: () => { S.chatFilter = k; render(); } } }, l))),
+    h('div', {}, list(cs.map(c => chatRow(c, pm)), 'Nothing here.')))];
+}
+function viewInbox() {
+  const rows = inboxRows().filter(r => match(r.name, r.from)), by = {};
+  for (const r of rows) (by[r.from] ||= []).push(r);
+  const back = S.data.borrowed.filter(b => match(b.name, b.owner));
+  return [h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, icon('inbox'), 'Inbox', tip('One inbox per friend. Only you can read what they send you: it is encrypted with the key from your pairing.'))),
+      !S.inbox ? h('p', { class: S.inboxErr ? 'err' : 'empty' }, S.inboxErr || 'Checking friends\' inboxes…')
+        : Object.keys(by).length ? Object.entries(by).map(([who, rs]) => h('div', { class: 'group' }, h('h3', {}, h('span', { class: 'av' }, initials(who)), who), rs.map(inboxRow)))
+        : h('p', { class: 'empty' }, S.data.friends.some(f => f.receive) ? 'Nothing here yet.' : 'Pair with a friend to receive chats.')),
+    h('section', { class: 'card', style: 'margin-top:18px' }, h('div', { class: 'head' }, h('h2', {}, 'Send back to the owner', tip('Chats and projects you opened from a friend. Send back puts your new messages (and, for projects, this laptop\'s memory notes) in their inbox as UPDATED.'))),
+      h('div', {}, list(back.map(b => h('div', { class: 'row' }, h('span', { class: `tool ${b.project ? 'pj' : 'cc'}` }, icon(b.project ? 'projects' : 'chats', 16)),
+        h('div', { class: 'main' }, h('div', { class: 'name' }, b.name), h('div', { class: 'meta' }, `${b.project ? 'project' : 'chat'} from ${b.owner} · opened ${ago(b.at)}`)),
+        h('div', { class: 'acts' }, h('button', { class: 'btn small', type: 'button', on: { click: e => sendBack(b, e.currentTarget) } }, `Send back to ${b.owner}`)))), 'Nothing borrowed.')))];
+}
+function viewFriends() {
+  return [h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, icon('friends'), 'Friends', tip('Pairing is two codes swapped once. You need theirs to receive, they need yours to receive from you.')),
+      h('span', { class: 'sp' }), h('button', { class: 'btn small', type: 'button', on: { click: () => openPair('accept') } }, 'I got a code'), h('button', { class: 'btn small dark', type: 'button', on: { click: () => openPair() } }, 'Invite')),
+    h('div', {}, list(S.data.friends.filter(f => match(f.name)).map(friendRow), 'No paired friends yet. Invite someone to start.')))];
+}
+function viewHistory() {
+  const words = { shared: 'Shared', sent: 'Sent', returned: 'Sent back', opened: 'Opened', paired: 'Paired with', invited: 'Invited' };
+  const where = { claude_code: 'Claude Code', claude_app: 'the Claude app', codex: 'Codex', codex_app: 'the ChatGPT / Codex app', here: 'as text', chat: 'a chat app' };
+  const ev = S.data.history.filter(e => match(e.name, ...(e.to || []), e.from));
+  return [h('section', { class: 'card' }, h('div', { class: 'head' }, h('h2', {}, icon('history'), 'History', tip('Kept on this computer only (last 200 events). Older shares from before carry 0.5 aren\'t in here.'))),
+    ev.length ? h('div', { class: 'tl' }, ev.map(e => h('div', { class: 'ev' }, h('div', {}, h('b', {}, words[e.what] || e.what), ' ', e.name,
+      e.to?.length ? ` → ${e.to.join(', ')}` : '', e.from ? ` from ${e.from}` : '', e.in ? ` in ${where[e.in] || e.in}` : ''), h('div', { class: 'meta' }, `${e.kind || ''}${e.kind ? ' · ' : ''}${ago(e.at)}`))))
+      : h('p', { class: 'empty' }, 'Nothing yet. Shares, sends, opens and pairings show up here.'))];
+}
+
 function render() {
-  const d = state.data;
-  $('who').textContent = d ? `${d.user || 'not set up'} · ${d.mode === 'drive' ? 'Google Drive' : d.mode === 'folder' ? 'synced folder' : 'run carry setup --web'} · v${d.version}` : '';
-  $('inboxNote').textContent = state.inboxErr || (state.inbox ? '' : 'Checking friends\' inboxes…');
-  $('inboxNote').className = state.inboxErr ? 'note err' : 'note';
-  renderCounts(); renderChips(); renderActivity(); renderFriends();
+  const d = S.data;
+  if (!d) return;
+  const name = (d.user || '').split('@')[0], hr = new Date().getHours();
+  $('hello').textContent = `${hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'}${name ? `, ${name}` : ''}`;
+  $('meAv').textContent = initials(d.user); $('meName').textContent = d.user || 'not set up';
+  $('meMode').textContent = d.mode === 'drive' ? 'Google Drive' : d.mode === 'folder' ? 'Synced folder' : 'Run: carry setup --web';
+  $('ver').textContent = `v${d.version}`;
+  renderNav();
+  const v = { home: viewHome, projects: viewProjects, chats: viewChats, inbox: viewInbox, friends: viewFriends, history: viewHistory }[S.view];
+  $('view').replaceChildren(...v());
 }
 async function load() {
-  state.inbox = null; state.inboxErr = '';
-  try { state.data = await api('/api/state'); } catch (e) { $('activity').replaceChildren(h('p', { class: 'err' }, `Couldn't load: ${e.message}. Run carry app again.`)); return; }
+  S.inbox = null; S.inboxErr = '';
+  try { S.data = await api('/api/state'); } catch (e) { $('view').replaceChildren(h('p', { class: 'err' }, `Couldn't load: ${e.message}. Run carry app again.`)); return; }
   render();
-  try { state.inbox = await api('/api/inbox'); } catch (e) { state.inbox = []; state.inboxErr = `Couldn't read the inbox: ${e.message}`; }
+  try { S.inbox = await api('/api/inbox'); } catch (e) { S.inbox = []; S.inboxErr = `Couldn't read the inbox: ${e.message}`; }
   render();
 }
 
-// Share: pick, then a plain confirmation line, then the CLI's own output.
-function openShare() {
-  const d = state.data;
-  $('chat').replaceChildren(...d.chats.map(c => h('option', { value: c.name }, `${c.name}  (${c.harness}${c.shared ? ', shared' : ''})`)));
-  $('friendChecks').replaceChildren(...(d.friends.filter(f => f.send).length ? d.friends.filter(f => f.send).map(f => h('label', {}, h('input', { type: 'checkbox', value: f.name }), f.name)) : [h('span', { class: 'meta' }, 'No paired friends yet.')]));
+// ---------- share ----------
+let shareKind = 'chat';
+function openShare(kind = 'chat', name = null, friend = null) {
+  if (!S.data) return;
+  setKind(kind, name);
+  const fr = S.data.friends.filter(f => f.send);
+  $('friendChecks').replaceChildren(...(fr.length ? fr.map(f => h('label', {}, h('input', { type: 'checkbox', value: f.name, checked: f.name === friend }), f.name))
+    : [h('span', { class: 'meta' }, 'No paired friends yet. ', h('a', { href: '#', on: { click: e => { e.preventDefault(); $('shareDlg').close(); openPair(); } } }, 'Pair one'))]));
   $('emails').value = ''; $('link').checked = false; $('shareOut').hidden = true; $('shareGo').disabled = false; $('shareGo').textContent = 'Send';
   shareSummary(); $('shareDlg').showModal();
 }
+function setKind(kind, name) {
+  shareKind = kind;
+  document.querySelectorAll('#shareDlg [data-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+  $('pickLabel').textContent = kind === 'project' ? 'Project' : 'Chat';
+  const pm = projOf(), items = kind === 'project' ? S.data.projects.map(p => [p.name, `${p.name}  (${p.chats.length} chats)`])
+    : S.data.chats.map(c => [c.name, `${c.name}  · ${TOOL[c.harness]?.[2] || c.harness}${pm[c.name] ? ` · ${pm[c.name]}` : ''}${c.changed ? ' · changed' : c.shared ? ' · shared' : ''}`]);
+  $('pick').replaceChildren(...items.map(([v, l]) => h('option', { value: v, selected: v === name }, l)));
+  shareSummary();
+}
+document.querySelectorAll('#shareDlg [data-kind]').forEach(b => b.addEventListener('click', () => setKind(b.dataset.kind)));
 function shareTarget() {
-  return { chat: $('chat').value, to: [...$('friendChecks').querySelectorAll('input:checked')].map(i => i.value),
-    emails: $('emails').value.split(',').map(s => s.trim()).filter(Boolean), link: $('link').checked };
+  const t = { to: [...$('friendChecks').querySelectorAll('input:checked')].map(i => i.value), emails: $('emails').value.split(',').map(s => s.trim()).filter(Boolean), link: $('link').checked };
+  return shareKind === 'project' ? { project: $('pick').value, ...t } : { chat: $('pick').value, ...t };
 }
 function shareSummary() {
-  const t = shareTarget(), who = [...t.to, ...t.emails, t.link ? 'anyone with the link' : null].filter(Boolean);
-  $('shareSum').textContent = who.length ? `Send "${t.chat}" to ${who.join(', ')}? Secrets are redacted before it leaves this computer.` : 'Pick at least one friend, email or the link option.';
-  $('shareGo').disabled = !who.length;
+  const t = shareTarget(), name = t.project || t.chat, who = [...t.to, ...t.emails, t.link ? 'anyone with the link' : null].filter(Boolean);
+  if (shareKind === 'project') {
+    const p = S.data.projects.find(x => x.name === name);
+    $('what').textContent = p ? `Project ${p.name} (${p.folder}): the newest ${Math.min(5, p.chats.length)} of ${p.chats.length} chats, ${p.notes} Claude memory note(s), and CLAUDE.md / AGENTS.md if present. The code itself travels by git.${p.changed ? ` ${p.changed} chat(s) changed since you last shared it.` : ''}` : 'No projects yet.';
+  } else {
+    const c = S.data.chats.find(x => x.name === name), pm = projOf();
+    $('what').textContent = c ? `Chat ${c.name} from ${TOOL[c.harness]?.[2] || c.harness}${pm[c.name] ? `, project ${pm[c.name]}` : ''}, last message ${ago(c.mtime)}. The full history goes, so they can continue it.${c.changed ? ' It changed since you last shared it.' : ''}` : 'No chats yet.';
+  }
+  $('shareSum').textContent = who.length ? `Send "${name}" to ${who.join(', ')}? Secrets are redacted before it leaves this computer.` : 'Pick at least one friend, an email or the link option.';
+  $('shareGo').disabled = !who.length || !name;
+  $('shareCmd').textContent = `carry share ${t.project ? `--project ${q(t.project)}` : q(name || '<chat>')}${t.to.length ? ` --to ${q(t.to.join(','))}` : ''}${t.emails.length ? ` --with ${q(t.emails.join(','))}` : ''}${t.link ? ' --link' : ''}`;
 }
 $('shareForm').addEventListener('input', shareSummary);
+$('shareForm').addEventListener('change', shareSummary);
 $('shareForm').addEventListener('submit', async e => {
   e.preventDefault();
   $('shareGo').disabled = true; $('shareGo').textContent = 'Sending…';
-  try { const r = await api('/api/share', shareTarget()); show($('shareOut'), r.ok ? r.out : `${r.err || r.out}`, !r.ok); if (r.ok) load(); }
+  try { const r = await api('/api/share', shareTarget()); show($('shareOut'), r.ok ? r.out : (r.err || r.out), !r.ok); if (r.ok) load(); }
   catch (err) { show($('shareOut'), err.message, true); }
-  $('shareGo').textContent = 'Send again';
-  $('shareGo').disabled = false;
+  $('shareGo').textContent = 'Send again'; $('shareGo').disabled = false;
 });
 
-// Open: says where it writes and which tool, then runs it.
+// ---------- open ----------
 let pending = null;
-function askOpen(r, to) {
-  pending = { n: r.n, name: r.name, to };
-  $('openTitle').textContent = `Open "${r.name}"`;
-  $('openSum').textContent = to === 'chat' ? `carry writes handoff.md and transcript.md, shows them in your file manager and copies a prompt to paste into a chat app.`
-    : `carry writes it as a new ${TOOLS[to]} session in ${state.data.cwd}${/_app$/.test(to) ? ' and opens the app' : '. You get the command that resumes it'}. ${r.dir === 'updated' ? 'If you kept working on your copy, theirs opens next to it.' : ''}`;
-  $('openOut').hidden = true; $('copyResume').hidden = true; $('openGo').disabled = false; $('openGo').hidden = false;
-  $('openDlg').showModal();
+function targets(r) {
+  const a = S.data.apps, project = r.kindLabel === 'project', list = [
+    ['claude_code', 'Claude Code', project ? 'Writes the project\'s memory notes and handoff into this folder for Claude Code, plus its chats as sessions.' : 'Writes it as a Claude Code session in this folder. You get the command that resumes it.'],
+    !project && (!a || a.claude) && ['claude_app', 'Claude app (Code tab)', 'Writes the session and opens it in the Claude desktop app.'],
+    !project && (!a || a.chatgpt) && ['codex_app', a ? 'ChatGPT app' : 'ChatGPT / Codex app', 'Writes it as a Codex session and opens it in the ChatGPT desktop app with the full history.'],
+    ['codex', 'Codex CLI', project ? 'Writes .carry/HANDOFF.md and memory notes here, and points AGENTS.md at them.' : 'Writes it as a Codex session. You get the command that resumes it.'],
+    ['chatgpt_web', 'ChatGPT on the web', 'Web chats can\'t import a chat. carry copies the handoff summary; paste it into the new chat.'],
+    ['claude_web', 'claude.ai', 'Same as ChatGPT on the web: copy the handoff, paste it into a new chat.'],
+    ['files', 'Download as files', 'handoff.md and transcript.md, to attach anywhere.'],
+  ];
+  return list.filter(Boolean);
 }
+function openItem(r) {
+  pending = r;
+  $('openTitle').textContent = `Open "${r.name}"`;
+  $('openFrom').textContent = r.updated ? `${r.from} sent this back with their work. If you also kept going here, theirs opens next to yours.` : `${r.kindLabel} from ${r.from}, ${ago(r.at)}.`;
+  const ts = targets(r);
+  $('targets').replaceChildren(...ts.map(([v, l, why], i) => h('label', {}, h('input', { type: 'radio', name: 'to', value: v, checked: i === 0 }), h('span', {}, h('b', {}, l), h('small', {}, why)))));
+  $('openOut').hidden = true; $('openGo').hidden = false; $('openGo').disabled = false; $('openGo').textContent = 'Open';
+  [...$('openActs').querySelectorAll('[data-extra]')].forEach(b => b.remove());
+  openSummary(); $('openDlg').showModal();
+}
+const openTo = () => ($('targets').querySelector('input:checked') || {}).value;
+function openSummary() {
+  const to = openTo(), text = ['chatgpt_web', 'claude_web', 'files'].includes(to);
+  $('openSum').textContent = text ? '' : `Opens in ${S.data.cwd}. carry never overwrites your files.`;
+  $('openCmdRow').hidden = text;
+  $('openCmd').textContent = `carry open ${pending?.n} --to ${to}`;
+}
+$('targets').addEventListener('change', openSummary);
+function download(name, text) {
+  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/markdown' })), download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const PROMPT = handoff => `I'm continuing work that started in another AI chat. Here is the handoff:\n\n${handoff}\n\nTell me in two lines where we left off, then continue.`;
 $('openForm').addEventListener('submit', async e => {
   e.preventDefault();
+  const to = openTo();
   $('openGo').disabled = true; $('openGo').textContent = 'Opening…';
   try {
-    const r = await api('/api/open', pending);
-    const text = [r.out, r.err].filter(Boolean).join('\n');
-    show($('openOut'), text, !r.ok);
-    const cmd = (text.match(/resume with: (.+)$/m) || [])[1];
-    if (cmd) { $('copyResume').hidden = false; $('copyResume').onclick = () => navigator.clipboard.writeText(cmd.trim()).then(() => { $('copyResume').textContent = 'Copied'; }, () => {}); }
-    if (r.ok) { $('openGo').hidden = true; load(); }
+    const r = await api('/api/open', { n: pending.n, name: pending.name, to });
+    if (r.handoff != null) { // web chat or files: the page gets the text
+      $('openGo').hidden = true;
+      const slug = pending.name;
+      const acts = to === 'files'
+        ? [['Download handoff.md', () => download(`${slug}-handoff.md`, r.handoff)], r.transcript && ['Download transcript.md', () => download(`${slug}-transcript.md`, r.transcript)]]
+        : [[`Copy and open ${to === 'chatgpt_web' ? 'ChatGPT' : 'claude.ai'}`, async btn => {
+            try { await navigator.clipboard.writeText(PROMPT(r.handoff)); } catch { return show($('openOut'), 'Couldn\'t copy. Use Download handoff.md and attach it instead.', true); }
+            window.open(to === 'chatgpt_web' ? 'https://chatgpt.com/' : 'https://claude.ai/new', '_blank', 'noopener');
+            btn.textContent = 'Copied. Paste it in the new chat';
+          }], ['Download handoff.md', () => download(`${slug}-handoff.md`, r.handoff)]];
+      for (const [l, f] of acts.filter(Boolean)) $('openActs').append(h('button', { class: 'btn primary', type: 'button', 'data-extra': '', on: { click: ev => f(ev.currentTarget) } }, l));
+      show($('openOut'), to === 'files' ? 'Ready. Download the files below.' : 'Ready. The button copies the handoff and opens a new chat in a new tab; paste it there.');
+      load();
+    } else {
+      const text = [r.out, r.err].filter(Boolean).join('\n');
+      show($('openOut'), text, !r.ok);
+      const cmd = (text.match(/resume with: (.+)$/m) || [])[1];
+      if (cmd) $('openActs').append(h('button', { class: 'btn', type: 'button', 'data-extra': '', on: { click: ev => navigator.clipboard.writeText(cmd.trim()).then(() => { ev.currentTarget.textContent = 'Copied'; }, () => {}) } }, 'Copy resume command'));
+      if (r.ok) { $('openGo').hidden = true; load(); }
+    }
   } catch (err) { show($('openOut'), err.message, true); }
   $('openGo').textContent = 'Open'; $('openGo').disabled = false;
 });
-function show(pre, text, bad) { pre.hidden = false; pre.textContent = text || (bad ? 'Failed.' : 'Done.'); pre.style.color = bad ? '#ffb4a8' : ''; }
-document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 
-$('shareBtn').addEventListener('click', () => state.data && openShare());
+// ---------- pairing ----------
+let pairStep = 'invite';
+function openPair(step = 'invite') {
+  setStep(step); $('pairWho').value = ''; $('pairCode').value = ''; $('pairOut').hidden = true;
+  $('pairDlg').showModal();
+}
+function setStep(step) {
+  pairStep = step;
+  document.querySelectorAll('#pairDlg [data-step]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.step === step)));
+  $('pairInvite').hidden = step !== 'invite'; $('pairAccept').hidden = step !== 'accept';
+  $('pairGo').textContent = step === 'invite' ? 'Make code' : 'Pair'; $('pairGo').hidden = false; $('pairGo').disabled = false;
+  $('pairOut').hidden = true; [...$('pairActs').querySelectorAll('[data-extra]')].forEach(b => b.remove());
+}
+document.querySelectorAll('#pairDlg [data-step]').forEach(b => b.addEventListener('click', () => setStep(b.dataset.step)));
+function codeActions(code, who) {
+  const mail = `mailto:${/@/.test(who || '') ? encodeURIComponent(who) : ''}?subject=${encodeURIComponent('Pair with me on carry')}&body=${encodeURIComponent(`Paste this in your carry app (Friends, I got a code), or run: carry friend add ${code}\n\nNo carry yet? https://carry-si.vercel.app`)}`;
+  $('pairActs').prepend(h('button', { class: 'btn', type: 'button', 'data-extra': '', on: { click: ev => navigator.clipboard.writeText(code).then(() => { ev.currentTarget.textContent = 'Copied'; }, () => {}) } }, 'Copy code'),
+    h('a', { class: 'btn', 'data-extra': '', href: mail }, 'Email it'));
+}
+$('pairForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('pairGo').disabled = true;
+  try {
+    if (pairStep === 'invite') {
+      const who = $('pairWho').value.trim();
+      const r = await api('/api/pair', { invite: who });
+      if (!r.ok || !r.code) return show($('pairOut'), r.err || r.out, true);
+      show($('pairOut'), `Send ${who} this code once:\n\n${r.code}\n\nWhen they send their code back, paste it under "I got a code".`);
+      codeActions(r.code, who); $('pairGo').hidden = true;
+    } else {
+      const r = await api('/api/pair', { code: $('pairCode').value });
+      if (!r.ok) return show($('pairOut'), r.err || r.out, true);
+      show($('pairOut'), r.reply ? `${r.out.split('\n')[0]}\n\nSo they can receive from you too, send them your code:\n\n${r.reply}` : r.out);
+      if (r.reply) codeActions(r.reply); $('pairGo').hidden = true;
+    }
+    load();
+  } catch (err) { show($('pairOut'), err.message, true); }
+  finally { $('pairGo').disabled = false; }
+});
+
+// ---------- project detail and send back ----------
+function openProject(p) {
+  $('projTitle').textContent = p.name;
+  $('projMeta').textContent = `${p.folder} · ${p.notes} Claude memory note(s)${p.related ? ` · ${p.related} related chat(s) started elsewhere` : ''}`;
+  $('projChats').replaceChildren(...p.chats.map((c, i) => h('div', { class: 'row' }, toolBox(c.harness),
+    h('div', { class: 'main' }, h('div', { class: 'name' }, c.name), h('div', { class: 'meta' }, `${ago(c.mtime)}${i < 5 ? ' · included when you share the project' : ''}`)),
+    h('div', { class: 'acts' }, h('button', { class: 'btn small', type: 'button', on: { click: () => { $('projDlg').close(); openShare('chat', c.name); } } }, 'Share chat')))));
+  $('projNote').textContent = p.changed ? `${p.changed} chat(s) changed since you shared this project.` : p.sharedAt ? `Shared ${ago(p.sharedAt)}.` : 'Not shared yet. To pick other chats: carry share --project ' + p.name + ' --add <chat>';
+  $('projShare').onclick = () => { $('projDlg').close(); openShare('project', p.name); };
+  $('projDlg').showModal();
+}
+async function sendBack(b, btn) {
+  if (!confirm(`Send "${b.name}" back to ${b.owner} with your work?`)) return;
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try { const r = await api('/api/return', { name: b.name, project: b.project }); btn.textContent = r.ok ? 'Sent' : 'Failed'; if (!r.ok) alert(r.err || r.out); else load(); }
+  catch (e) { btn.textContent = 'Failed'; alert(e.message); }
+}
+
+// ---------- shell ----------
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); }, () => {})));
+document.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', () => openShare()));
+document.querySelectorAll('.promo [data-pair]').forEach(b => b.addEventListener('click', () => openPair()));
+$('q').addEventListener('input', e => { S.q = e.target.value.trim().toLowerCase(); render(); });
 $('reload').addEventListener('click', load);
+const setTheme = t => { document.documentElement.dataset.theme = t; try { localStorage.setItem('carry-theme', t); } catch {} };
+setTheme((() => { try { return localStorage.getItem('carry-theme'); } catch { return null; } })() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 setInterval(() => api('/api/ping', {}).catch(() => {}), 20e3);
 load();
 </script>

@@ -30,6 +30,8 @@ async function txcriptPath() {
 function load() {
   try { return JSON.parse(fs.readFileSync(CONF, 'utf8')); } catch { return { names: {}, shared: {} }; }
 }
+// A short timeline for `carry history` and `carry app`: what was shared, sent, opened, returned and paired, newest last.
+const logEvent = (c, e) => { c.history = [...(c.history || []), { at: Date.now(), ...e }].slice(-200); };
 function save(c) { fs.mkdirSync(path.dirname(CONF), { recursive: true }); fs.writeFileSync(CONF, JSON.stringify(c, null, 2)); }
 function needFolder(c) {
   if (!c.folder) die('No share folder yet. Run: carry setup [folder]');
@@ -198,6 +200,7 @@ async function publish(c, name, p, { emails = [], link = false } = {}) {
     fs.writeFileSync(where, body);
   }
   prev.at = Date.now();
+  logEvent(c, { what: 'shared', name, kind: p.kind === 'project' ? 'project' : p.pack ? 'chat' : 'note', to: [...emails, ...(link ? ['anyone with the link'] : [])], via: c.web ? 'drive' : 'folder' });
   return { prev, where };
 }
 async function share(c, s, opts = {}) {
@@ -369,7 +372,8 @@ function buildProject(c, proj, { handoffFile, max = 5, add = [], skip = [], rela
 function openProject(p, to, args, txPath, incoming) {
   const dir = path.resolve(flag(args, '--dir') || process.cwd()), name = p.meta.name;
   const latest = p.chats[0];
-  if (to === 'here') return console.log(`${projectBrief(p)}\n---\n\n${latest ? latest.transcript : ''}`);
+  if (to === 'here') return args.includes('--json') ? printJson({ handoff: projectBrief(p), transcript: latest ? latest.transcript : '' })
+    : console.log(`${projectBrief(p)}\n---\n\n${latest ? latest.transcript : ''}`);
   if (to === 'chat' || !CONTINUE_TOOLS.includes(to)) return handToChat(name, projectBrief(p), latest ? latest.transcript : '');
   const wrote = [], kept = [], extraIndex = [];
   const put = (file, text) => {
@@ -493,6 +497,7 @@ async function sendTo(c, ref, name, pack, kind, extra = {}) {
   f.out.sent[k] = await storePut(c, `sent-${slug(c.user)}-${pair.slice(0, 8)}-${kind}-${name}.carry`, seal(f.out.key, JSON.stringify(pack)), f.out.sent[k]);
   f.out.items = [...f.out.items.filter(i => `${i.kind}:${i.name}` !== k), { name, kind, file: f.out.sent[k], at: Date.now(), ...extra }];
   await storePut(c, '', seal(f.out.key, JSON.stringify({ from: c.user, pair, items: f.out.items })), f.out.inbox);
+  logEvent(c, { what: /^return/.test(kind) ? 'returned' : 'sent', name, kind: /project/.test(kind) ? 'project' : 'chat', to: [f.name || f.label] });
   save(c);
   return f.name || f.label;
 }
@@ -601,6 +606,9 @@ const cmds = {
     const c = load(), list = projectIndex(c), ref = args.find(a => !a.startsWith('-'));
     const homes = [HOME, fs.realpathSync(HOME)]; // macOS: /var/... vs /private/var/...
     const home = p => { const h = homes.find(x => p === x || p.startsWith(x + path.sep)); return h ? '~' + p.slice(h.length) : p; };
+    if (args.includes('--json')) return printJson(list.slice(0, Number(flag(args, '-n')) || 30).map(p => { const sh = c.shared[p.name]?.project ? c.shared[p.name] : null;
+      return { name: p.name, folder: home(p.root), last: p.last, notes: p.notes, related: p.related.length, sharedAt: sh?.at || null,
+        chats: p.chats.map(s => ({ name: s.name, harness: s.harness, mtime: s.mtime })), changed: sh?.at ? p.chats.filter(s => s.mtime > sh.at).length : 0 }; }));
     if (!ref) {
       if (!list.length) return console.log('No projects yet. Start a Claude Code or Codex chat inside a project folder.');
       for (const p of list.slice(0, Number(flag(args, '-n')) || 15)) {
@@ -621,7 +629,8 @@ const cmds = {
   list(args) {
     const c = load();
     const rows = named(c, Number(flag(args, '-n')) || 20);
-    if (args.includes('--json')) return printJson(rows.map(s => ({ name: s.name, harness: s.harness, mtime: s.mtime, shared: !!c.shared[s.name] })));
+    if (args.includes('--json')) return printJson(rows.map(s => ({ name: s.name, harness: s.harness, mtime: s.mtime, shared: !!c.shared[s.name],
+      changed: !!(c.shared[s.name]?.mtime && s.mtime > c.shared[s.name].mtime) })));
     for (const s of rows) console.log(`${s.name.padEnd(36)} ${s.harness.padEnd(12)} ${ago(s.mtime).padEnd(9)} ${c.shared[s.name] ? 'shared' : ''}`);
   },
   name([ref, ...words]) {
@@ -744,7 +753,7 @@ const cmds = {
       'Usage: carry open <inbox number | pack name | file.carry | Drive link> [--to claude_code|codex|chat]');
     // claude_app / codex_app: write a Claude Code or Codex session, then hand it to the desktop app by its link
     // (claude://resume imports it into the Code tab; codex://threads opens it in the Codex app).
-    const APPS = { claude_app: ['claude_code', id => `claude://resume?session=${id}`, 'the Claude app (Code tab)'], codex_app: ['codex', id => `codex://threads/${id}`, 'the Codex app'] };
+    const APPS = { claude_app: ['claude_code', id => `claude://resume?session=${id}`, 'the Claude app (Code tab)'], codex_app: ['codex', id => `codex://threads/${id}`, 'the ChatGPT or Codex app'] };
     const app = APPS[flag(args, '--to')];
     const to = app ? app[0] : flag(args, '--to') || 'claude_code', tool = CONTINUE_TOOLS.includes(to), noResume = args.includes('--no-resume');
     let p, item;
@@ -755,6 +764,7 @@ const cmds = {
       (c.seen ||= {})[`${item.pair}:${item.kind}:${item.name}`] = item.at;
     } else p = await readPack(c, ref);
     const name = p.meta.name, cwd = process.cwd();
+    if (flag(args, '--to') !== 'here' || item) logEvent(c, { what: 'opened', name, kind: p.kind === 'project' ? 'project' : 'chat', from: item?.from, in: flag(args, '--to') || 'claude_code' });
 
     if (p.kind === 'project') {
       const back = item?.kind === 'return-project';
@@ -766,7 +776,7 @@ const cmds = {
       }
       return save(c);
     }
-    if (to === 'here') { save(c); return console.log(`${p.handoff}\n\n---\n\n${p.transcript}`); } // for an AI reading stdout (MCP, skills)
+    if (to === 'here') { save(c); return args.includes('--json') ? printJson({ handoff: p.handoff, transcript: p.transcript }) : console.log(`${p.handoff}\n\n---\n\n${p.transcript}`); } // for an AI reading stdout (MCP, skills)
     if (!p.pack && to !== 'chat') die(`"${name}" is a summary shared from a chat app, not a full chat. Open it with --to chat or --to here.`);
     if (!tool) { save(c); return handToChat(name, p.handoff, p.transcript); }
 
@@ -820,6 +830,7 @@ const cmds = {
       if (p.store === 'folder' && !c.folder) die(`${p.from} uses a shared synced folder. Run carry setup <that same folder> first.`);
       const f = c.friends[p.pair] ||= { label: p.from };
       f.name = p.from;
+      logEvent(c, { what: 'paired', name: p.from });
       f.in = { store: p.store, inbox: p.inbox, key: p.key };
       let reply = null;
       if (!f.out) { f.out = await makeOutbound(c, p.pair); reply = pairCode(c, p.pair, f.out); }
@@ -831,9 +842,16 @@ const cmds = {
     if (findFriend(c, arg, true)) die(`You already added ${arg}. See: carry friends`);
     const pair = crypto.randomUUID(), out = await makeOutbound(c, pair);
     c.friends[pair] = { label: arg, out };
+    logEvent(c, { what: 'invited', name: arg });
     save(c);
     console.log(`Send ${arg} this pairing code once (any chat app or email):\n\n${pairCode(c, pair, out)}\n\n` +
       `They run: carry friend add <code>. It prints a code for you back; run carry friend add <their code> so you can receive from them.`);
+  },
+  history(args = []) {
+    const h = (load().history || []).slice().reverse();
+    if (args.includes('--json')) return printJson(h);
+    if (!h.length) return console.log('Nothing yet. Share or open something first.');
+    for (const e of h.slice(0, 30)) console.log(`${ago(e.at).padEnd(8)} ${e.what.padEnd(9)} ${e.name}${e.to?.length ? ` → ${e.to.join(', ')}` : ''}${e.from ? ` from ${e.from}` : ''}${e.in ? ` in ${e.in}` : ''}`);
   },
   friends(args = []) {
     const c = load(), list = Object.values(c.friends || {}).filter(f => f && typeof f === 'object'); // old configs: an array of emails
@@ -987,7 +1005,8 @@ carry share <chat> --to <friend>[,friend] [--auto-return]        into their inbo
 carry inbox                                      what friends sent you; open one: carry open <number> --to claude_code|codex
 carry return <chat> | return --project <name>    send a chat/project you opened from a friend back, with your work
 carry install-hook                               run carry sync after each Claude Code session (for --auto-return)
-carry sync | packs        (list, packs, friends and inbox take --json)
+carry history                                    what you shared, sent, opened, returned and paired
+carry sync | packs        (list, projects, packs, friends, inbox and history take --json)
 carry open <name | file.carry | Drive link> [--to claude_code|claude_app|codex|codex_app|opencode|cursor|pi|chat|here] [--dir project folder]
 carry app                                        a page in your browser: what you shared and received, friends, share/open
 carry mcp                                        run as an MCP server (Claude Desktop, Codex, ChatGPT, Cursor)

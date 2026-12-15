@@ -18,7 +18,7 @@
   <link href="https://api.fontshare.com/v2/css?f[]=boska@400,500,600,700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://thevxmzstudio.vercel.app/kit/site.css?v=1">
-  <link rel="stylesheet" href="/style.css?v=25">
+  <link rel="stylesheet" href="/style.css?v=26">
   <script defer src="https://vxmz-analytics.vercel.app/script.js" data-website-id="20a506c5-aa9e-4f87-9519-91c67c25e6df" data-domains="carry-si.vercel.app" data-do-not-track="true"></script>
 </head>
 <body>
@@ -167,11 +167,24 @@ stacked-reveal-effect    codex         3d ago
           <tr><td><code>claude_code</code></td><td>Loaded as a real Claude Code session, full history, and opened in your terminal. No <code>claude</code> command? carry runs it with npx.</td></tr>
           <tr><td><code>claude_app</code></td><td>Same session, opened in the Claude desktop app's Code tab. No terminal tool needed.</td></tr>
           <tr><td><code>codex</code></td><td>Converted into a Codex session and opened with <code>codex</code>, the copy inside ChatGPT for Mac, or npx.</td></tr>
-          <tr><td><code>codex_app</code></td><td>Same session, opened in the Codex app. No terminal tool needed.</td></tr>
+          <tr><td><code>codex_app</code></td><td>Same session, opened in the ChatGPT app for Mac (which handles Codex links) or the Codex app. No terminal tool needed.</td></tr>
           <tr><td><code>opencode</code> · <code>cursor</code> · <code>pi</code></td><td>Converted by txcript. Less tested.</td></tr>
           <tr><td><code>chat</code></td><td>For a plain chat in claude.ai, ChatGPT or the Claude app: copies a prompt and shows the handoff file to attach.</td></tr>
           <tr><td><code>here</code></td><td>Prints the handoff and history, for an AI that is already reading your terminal.</td></tr>
         </table></div>
+
+        <h2 id="app" data-toc="carry app">carry app</h2>
+        <p><code>carry app</code> opens a page in your browser. It listens on 127.0.0.1 only, needs the random key in the link it opens, and stops when you close the page.</p>
+        <div class="table-wrap"><table>
+          <tr><th>Section</th><th>What it does</th></tr>
+          <tr><td>Home</td><td>Counts, your newest projects and chats, inbox, friends and quick actions.</td></tr>
+          <tr><td>Projects</td><td>Each code folder with its chats, Claude memory notes and tools. Click one to share the whole project or a single chat.</td></tr>
+          <tr><td>Chats</td><td>Filter by Shared, Changed since shared, Claude Code or Codex. <em>Send again</em> shows up when a shared chat has new messages.</td></tr>
+          <tr><td>Inbox</td><td>One group per friend. Open an item in Claude Code, the Claude app, the ChatGPT app, the Codex CLI, ChatGPT or claude.ai on the web (the handoff is copied for you), or download it as files. Borrowed work goes back with <em>Send back</em>.</td></tr>
+          <tr><td>Friends</td><td>Invite someone (carry makes the code, you send it) or paste a code you got. Shows the last thing you exchanged. There is no online dot: carry has no server.</td></tr>
+          <tr><td>History</td><td>What you shared, sent, opened, returned and paired, kept on this computer (last 200). Also <code>carry history</code>.</td></tr>
+        </table></div>
+        <p>Every dialog shows the matching <code>carry</code> command, so you can do the same from a terminal. On a Mac with the ChatGPT app installed, "ChatGPT app" writes the chat as a Codex session and opens it there with the full history.</p>
 
         <h2 id="chat-apps" data-toc="Chat apps">Chat apps</h2>
         <p>claude.ai, ChatGPT and the Claude app keep chats on their servers, so carry can't read their history. Ask the AI to write a handoff (goal, what was done, decisions, next steps), save it, and share it as a summary:</p>
@@ -252,7 +265,8 @@ args = ["/c", "npx", "-y", "@heyvamz/carry@latest", "mcp"]</div></div></div>
           <tr><td><code>carry open &lt;ref&gt; [--to target] [--dir folder]</code></td><td>Continue it here (see <a href="#open">targets</a>)</td></tr>
           <tr><td><code>carry return &lt;chat&gt;</code> · <code>return --project &lt;name&gt;</code></td><td>Send borrowed work back</td></tr>
           <tr><td><code>carry install-hook</code></td><td>Run <code>carry sync</code> after each Claude Code session</td></tr>
-          <tr><td><code>carry app</code></td><td>A page in your browser: what you shared, to whom and when, your inbox and UPDATED items, friends and counts. Share and open from it. Only this computer can reach it</td></tr>
+          <tr><td><code>carry app</code></td><td>A page in your browser for projects, chats, inbox, friends and history. Share, pair, open and send back from it. Only this computer can reach it. <a href="#app">More</a></td></tr>
+          <tr><td><code>carry history</code></td><td>What you shared, sent, opened, returned and paired</td></tr>
           <tr><td><code>carry sync</code> · <code>carry packs</code></td><td>Re-upload changed shares; list your shares</td></tr>
           <tr><td><code>carry completion zsh|bash|powershell</code></td><td>Tab-complete commands, flags, chat and friend names in zsh, bash or PowerShell. <code>carry setup</code> turns it on for you; open a new terminal after. <code>carry share</code> or <code>carry open</code> with no name lets you pick by number</td></tr>
           <tr><td><code>carry mcp</code></td><td>Run as an MCP connector</td></tr>

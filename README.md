@@ -144,12 +144,13 @@ On Windows, use `"command": "cmd"` and put `"/c", "npx"` at the start of the arg
 | `carry projects [name]` | Your projects, or the chats in one (including related chats started elsewhere) |
 | `carry share --project [name] [--add chats] [--skip chats] [--related] [--to friend]` | Share a whole repo |
 | `carry open <link, file or name> --to claude_code\|codex\|chat` | Continue it here |
-| `carry app` | A page in your browser: what you shared (to whom, when), your inbox and UPDATED items, friends and counts, with Share and Open buttons. Only this computer can reach it |
+| `carry app` | A page in your browser: projects, chats, an inbox per friend, friends and history. Share, pair, open (Claude Code, Claude app, ChatGPT app, Codex, ChatGPT or claude.ai on the web) and send back. Only this computer can reach it |
+| `carry history` | What you shared, sent, opened, returned and paired |
 | `carry packs` | What you've shared |
 | `carry completion zsh\|bash\|powershell` | Tab completion script. `carry setup` turns it on for you; open a new terminal after |
 | `carry sync` | Re-upload shared chats that changed |
 | `carry note "<name>" --handoff summary.md` | Share just a summary (from a chat app) |
-| `--json` on `list`, `packs`, `friends`, `inbox` | Same data for scripts. Never includes keys |
+| `--json` on `list`, `projects`, `packs`, `friends`, `inbox`, `history` | Same data for scripts. Never includes keys |
 | `carry doctor` | Versions, txcript, and how sharing is set up |
 | `carry update` | Get the newest version. carry tells you when one is out |
 

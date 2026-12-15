@@ -162,6 +162,11 @@ assert.match(here, /refactor-the-billing-module/);
   assert.match(carry('open', 'billing-app', '--to', 'codex', '--dir', sam), /resume with: codex resume/);
   assert.match(fs.readFileSync(path.join(sam, 'AGENTS.md'), 'utf8'), /read \.carry\/HANDOFF\.md/);
   assert(fs.existsSync(path.join(sam, '.carry', 'memory', 'stripe.md')));
+  // As text, for the app's web chat and download targets.
+  const asText = JSON.parse(carry('open', 'billing-app', '--to', 'here', '--json'));
+  assert(asText.handoff && typeof asText.transcript === 'string', 'open --to here --json');
+  assert(JSON.parse(carry('projects', '--json')).some(p => Array.isArray(p.chats)), 'projects --json');
+  assert(JSON.parse(carry('history', '--json')).some(e => e.what === 'shared'), 'history records shares');
 }
 
 // carry app: serves only with the token, from its own host and origin, never leaks keys, and only acts on names it listed.
@@ -189,6 +194,16 @@ assert.match(here, /refactor-the-billing-module/);
     assert(!/"key"|secret|token/i.test(JSON.stringify(st.json)), 'no keys in state');
     assert.strictEqual((await call('/api/share', { body: { chat: '../../etc', link: true } })).status, 400, 'unknown chat refused');
     assert.strictEqual((await call('/api/open', { body: { n: 1, name: 'x', to: 'rm -rf' } })).status, 400, 'unknown tool refused');
+    assert(Array.isArray(st.json.projects) && Array.isArray(st.json.history) && Array.isArray(st.json.borrowed), 'v2 state');
+    assert.strictEqual((await call('/api/share', { body: { project: 'no-such-project', link: true } })).status, 400, 'unknown project refused');
+    assert.strictEqual((await call('/api/return', { body: { name: 'x' } })).status, 400, 'nothing borrowed refused');
+    assert.strictEqual((await call('/api/pair', { body: { invite: '--help' } })).status, 400, 'flag-like name refused');
+    assert.strictEqual((await call('/api/pair', { body: { code: 'not a code' } })).status, 400, 'bad code refused');
+    const inv = await call('/api/pair', { body: { invite: 'riya' } });
+    assert(inv.json.ok && /^carry2\./.test(inv.json.code), `invite makes a code: ${JSON.stringify(inv.json)}`);
+    const st2 = (await call('/api/state')).json;
+    assert(st2.friends.some(f => f.name === 'riya') && st2.history.some(e => e.what === 'invited'), 'invite listed');
+    assert(!/"key"|secret|token/i.test(JSON.stringify(st2)), 'no keys in state after pairing');
     console.log('carry app checks ok');
   } finally { // Windows won't delete a folder a running process still uses: wait for the server to exit first
     const gone = new Promise(r => app.once('exit', r));

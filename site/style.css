@@ -67,3 +67,6 @@
   .stack.live .term pre { height: 212px; }
   .stack.live .term.back { transform: translate(12px, -24px) scale(.95); }
 }
+
+/* carry app screenshot on the home page */
+.app-shot { display: block; width: 100%; height: auto; margin: 20px 0 8px; border-radius: 12px; border: 1px solid var(--line, rgba(0,0,0,.1)); }
