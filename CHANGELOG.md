@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.5.0)
+## 0.5.0 (2026-12-15)
 - `carry app` redesigned: sidebar with Home, Projects, Chats, Inbox, Friends and History; search; light and dark; a
   (?) tip on every section; links to the website, docs, privacy, terms and GitHub.
 - Projects and chats are easier to tell apart: project cards with folder, chats, memory notes and tools; chat rows
