@@ -28,7 +28,11 @@ async function txcriptPath() {
 
 // ---------- config ----------
 function load() {
-  try { return JSON.parse(fs.readFileSync(CONF, 'utf8')); } catch { return { names: {}, shared: {} }; }
+  let c;
+  try { c = JSON.parse(fs.readFileSync(CONF, 'utf8')); } catch { return { names: {}, shared: {} }; }
+  // Before 0.4.0 `friends` was the email list from `setup --with`; it is now the paired friends. Keep the list as shareWith.
+  if (Array.isArray(c.friends)) { c.shareWith = c.friends; c.friends = {}; }
+  return c;
 }
 // A short timeline for `carry history` and `carry app`: what was shared, sent, opened, returned and paired, newest last.
 const logEvent = (c, e) => { c.history = [...(c.history || []), { at: Date.now(), ...e }].slice(-200); };
@@ -190,7 +194,7 @@ async function publish(c, name, p, { emails = [], link = false } = {}) {
   if (c.web) {
     const f = await driveUpload(c, `${name}.carry`, body, prev.fileId);
     if (f.id !== prev.fileId) delete prev.fileId; // a new file: share it again
-    const to = emails.length ? emails : prev.fileId ? [] : (c.friends || []); // first share goes to your friends
+    const to = emails.length ? emails : prev.fileId ? [] : (c.shareWith || []); // a first share goes to the setup --with emails
     if (to.length || link) await drive.share(f.id, to, link, `${c.user} shared the AI chat "${name}" with you. Continue it with: carry open <this link>`);
     prev.fileId = f.id; where = f.webViewLink;
     if (Array.isArray(to) && to.length) prev.to = [...new Set([...(prev.to || []), ...to])]; // who has it, for `carry app`
@@ -549,13 +553,13 @@ const cmds = {
     enableCompletion();
     c.user = flag(args, '--as') || c.user || os.userInfo().username;
     const friends = flag(args, '--with');
-    if (friends) c.friends = friends.split(',').map(e => e.trim()).filter(Boolean);
+    if (friends) c.shareWith = friends.split(',').map(e => e.trim()).filter(Boolean);
     if (args.includes('--web')) {
       await drive.signIn();
       c.web = { folderId: c.web?.folderId || await drive.makeFolder('carry') };
       delete c.folder;
       save(c);
-      return console.log(`Connected to Google Drive (folder "carry").\nYou appear as: ${c.user}${c.friends ? `\nNew shares go to: ${c.friends.join(', ')}` : ''}`);
+      return console.log(`Connected to Google Drive (folder "carry").\nYou appear as: ${c.user}${c.shareWith?.length ? `\nNew shares go to: ${c.shareWith.join(', ')}` : ''}`);
     }
     let folder = args.find(a => !a.startsWith('--') && a !== flag(args, '--as') && a !== friends);
     if (!folder) {
@@ -762,8 +766,12 @@ const cmds = {
       const f = c.friends[item.pair];
       p = JSON.parse(unseal(f.in.key, await storeGet(c, f.in.store, item.file)));
       (c.seen ||= {})[`${item.pair}:${item.kind}:${item.name}`] = item.at;
-    } else p = await readPack(c, ref);
-    const name = p.meta.name, cwd = process.cwd();
+    } else { // a chat on this laptop opens straight from its session file (a fresh copy, secrets redacted); else a shared pack
+      const local = named(c, Infinity).find(s => s.name === ref);
+      p = local ? buildPack(c, local) : await readPack(c, ref);
+      if (local && !flag(args, '--dir') && p.pack.cwd && fs.existsSync(p.pack.cwd)) p.localCwd = p.pack.cwd; // same laptop: stay in its folder
+    }
+    const name = p.meta.name, cwd = p.localCwd || process.cwd();
     if (flag(args, '--to') !== 'here' || item) logEvent(c, { what: 'opened', name, kind: p.kind === 'project' ? 'project' : 'chat', from: item?.from, in: flag(args, '--to') || 'claude_code' });
 
     if (p.kind === 'project') {

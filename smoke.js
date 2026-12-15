@@ -50,6 +50,10 @@ const share = path.join(home, 'share');
 const win = process.platform === 'win32';
 env.SHELL = win ? '' : '/bin/bash';
 assert.match(carry('setup', share, '--as', 'ci'), win ? /Tab completion/ : /Turned on Tab completion/); // Windows: on, or how to allow scripts
+// A pre-0.4 config kept setup --with emails in `friends`; it must become shareWith, not break pairing or link shares.
+{ const f = path.join(home, '.carry', 'config.json'), cfg = JSON.parse(fs.readFileSync(f, 'utf8'));
+  fs.writeFileSync(f, JSON.stringify({ ...cfg, friends: ['old@example.com'] }));
+  assert.deepStrictEqual(JSON.parse(carry('friends', '--json')), [], 'old email list is not a paired friend'); }
 if (!win) {
   const rc = path.join(home, process.platform === 'darwin' ? '.bash_profile' : '.bashrc');
   assert.match(fs.readFileSync(rc, 'utf8'), /source ~\/\.carry\/completion\.bash/);
@@ -82,6 +86,8 @@ assert.match(packs, /add-dark-mode-to-settings\s+by ci/);
 // Chat-app route: clipboard/file window may not exist on CI; carry must still succeed and point at handoff.md.
 assert.match(carry('open', 'add-dark-mode-to-settings', '--to', 'chat'), /handoff\.md/);
 assert(fs.existsSync(path.join(home, '.carry', 'opened', 'add-dark-mode-to-settings', 'handoff.md')));
+// Same laptop, other tool: a local chat opens straight from its session file, no share needed.
+assert.match(carry('open', 'fix-the-login-bug-please', '--to', 'codex', '--no-resume'), /resume with: codex resume/);
 
 // Summary-only share (what a chat app does) and reading a pack back as text.
 fs.writeFileSync(path.join(home, 'note.md'), '# Plan\nShip the landing page. Token: ghp_abcdefghijklmnopqrstuvwxyz0123456789');
@@ -197,6 +203,9 @@ assert.match(here, /refactor-the-billing-module/);
     assert(Array.isArray(st.json.projects) && Array.isArray(st.json.history) && Array.isArray(st.json.borrowed), 'v2 state');
     assert.strictEqual((await call('/api/share', { body: { project: 'no-such-project', link: true } })).status, 400, 'unknown project refused');
     assert.strictEqual((await call('/api/return', { body: { name: 'x' } })).status, 400, 'nothing borrowed refused');
+    const local = await call('/api/open', { body: { chat: 'fix-the-login-bug-please', to: 'files' } });
+    assert(local.json.ok && /login/i.test(local.json.transcript) && !/sk-fake/.test(local.json.transcript), 'local chat as files, redacted');
+    assert.strictEqual((await call('/api/open', { body: { chat: '../x', to: 'files' } })).status, 400, 'unknown local chat refused');
     assert.strictEqual((await call('/api/pair', { body: { invite: '--help' } })).status, 400, 'flag-like name refused');
     assert.strictEqual((await call('/api/pair', { body: { code: 'not a code' } })).status, 400, 'bad code refused');
     const inv = await call('/api/pair', { body: { invite: 'riya' } });

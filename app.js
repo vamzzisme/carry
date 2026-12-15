@@ -81,16 +81,21 @@ function serve(args = []) {
     },
     'POST /api/open': async b => {
       if (!TOOLS.includes(b.to) && !AS_TEXT.includes(b.to)) throw new Error('Unknown tool.');
-      const item = (config().lastInbox || [])[Number(b.n) - 1];
-      if (!Number.isInteger(b.n) || !item || item.name !== b.name) throw new Error('The inbox changed. Reload the page.');
+      let ref; // an inbox item by number, or one of this laptop's chats by name (to move it to another tool here)
+      if (b.chat != null) { if (!known.chats.includes(b.chat)) throw new Error('Unknown chat. Reload the page.'); ref = b.chat; }
+      else {
+        const item = (config().lastInbox || [])[Number(b.n) - 1];
+        if (!Number.isInteger(b.n) || !item || item.name !== b.name) throw new Error('The inbox changed. Reload the page.');
+        ref = String(b.n);
+      }
       if (AS_TEXT.includes(b.to)) { // chats: handoff + transcript; projects: brief + latest chat
-        const r = await carry(['open', String(b.n), '--to', 'here', '--json']);
+        const r = await carry(['open', ref, '--to', 'here', '--json']);
         if (!r.ok) return r;
         const t = JSON.parse(r.out);
         return { ok: true, handoff: t.handoff || '', transcript: t.transcript || '' };
       }
       // Coding tools: write the session and return the resume command (no terminal here to run it in). Apps open themselves.
-      return carry(['open', String(b.n), '--to', b.to, ...(/^(claude_code|codex)$/.test(b.to) ? ['--no-resume'] : [])], 5 * 60e3);
+      return carry(['open', ref, '--to', b.to, ...(/^(claude_code|codex)$/.test(b.to) ? ['--no-resume'] : [])], 5 * 60e3);
     },
     'POST /api/pair': async b => { // invite: a name or email, prints a code to send. code: a friend's code, pairs and may print one back
       if (b.code != null) {
