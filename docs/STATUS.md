@@ -1,6 +1,6 @@
 # Status — Shared Project Brain
 
-Last updated: 2026-12-15 · Stage: **carry 0.4.6 released; carry app v2 built, unreleased (0.5.0)** on branch `claude/desktop-app-1b6e5e`: redesign to Vamshi's reference (sidebar, projects/chats/inbox/friends/history, help tips, site links), ChatGPT app via `codex://`, web ChatGPT/claude.ai via clipboard, pairing and send-back in the page, `carry history`, changed-since-shared. Plan: `docs/notes/carry-app-v2.md`. Website section + docs written with a demo-data screenshot (`site/img/carry-app.jpg`), not deployed (deploys on push to main). 0.4.6 itself went out 2026-12-15 via npm trusted publishing (owner `vamzzisme`, repo `carry`, workflow `publish.yml`, "npm publish" ticked).
+Last updated: 2026-12-15 · Stage: **carry 0.5.0 released** (carry app v2: sidebar with projects/chats/inbox per friend/friends/history, help tips, site links, ChatGPT app via `codex://`, web ChatGPT/claude.ai via clipboard, pairing and send-back in the page, `carry history`, changed-since-shared; plan `docs/notes/carry-app-v2.md`). npm (provenance), GitHub Release with carry.mcpb, MCP Registry all 0.5.0; `node verify.js` 12/12. Blog post `/blog/carry-app` live. Releases: bump + tag `v*` (npm trusted publisher: owner `vamzzisme`, repo `carry`, `publish.yml`, "npm publish" ticked); MCP Registry needs `mcp-publisher login github` each time (token expires).
 Positioning (7 Nov): "AirDrop for AI chats and projects", serverless (no carry server, own Google Drive). Build log at the bottom.
 Notion page: https://app.notion.com/p/40e08c931db68187a8f8e7d3a41971ce (older than this file; this file wins)
 
@@ -250,7 +250,7 @@ Without Drive for desktop, carry must call the Google Drive API itself → needs
 ## Next steps (open items; `docs/ROADMAP.md` is the source of truth)
 Done: Umami + Google sign-in published (7 Nov), plugin, .mcpb, registry, 0.4.0 to 0.4.4 releases, `carry mcp`, `carry install-skill`, npm publish as `@heyvamz/carry`.
 1. [x] Release 0.4.5 (site SEO and security headers, tagline), done 2026-11-17
-1b. [ ] carry app v2: release as 0.5.0 (bump, tag). Not clicked yet: Open into Claude Code/Claude app/ChatGPT app from the page, Copy-and-open ChatGPT, pairing two real people in the page. MCP tool to start the page still missing
+1b. [ ] carry app: not clicked yet from the page: Open into Claude Code / Claude app / ChatGPT app, Copy-and-open ChatGPT, pairing two real people. Windows app detection unverified. MCP tool to start the page missing
 2. [ ] Two-person test: share by email, friend opens the private link via browser download
 3. [ ] Test friends over real Google Drive with two accounts
 4. [ ] Try the MCP connector inside Claude Desktop, Codex and Cursor; submit the plugin at claude.ai/directory/manage
