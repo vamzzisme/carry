@@ -163,13 +163,15 @@ stacked-reveal-effect    codex         3d ago
         <h2 id="open" data-toc="Open and continue">Open and continue</h2>
         <p><code>carry open &lt;name | file.carry | Drive link | inbox number&gt; --to &lt;target&gt;</code></p>
         <p>The name can also be one of your own chats on this computer: <code>carry open auth-bug --to codex_app</code> moves a Claude Code chat into the ChatGPT app (or the other way round) without sharing it. It opens in the chat's own project folder; the original stays as it is. In <code>carry app</code> this is <em>Open in…</em> on any chat.</p>
+        <p>A whole project works the same way: <code>carry open vibe-coding --project --to codex_app</code> writes its newest chats, its Claude Code and Codex memory notes and its instruction files into the project folder, then opens the newest chat in the ChatGPT app. In <code>carry app</code>: open the project, then <em>Open in…</em>.</p>
         <div class="table-wrap"><table>
           <tr><th>--to</th><th>What happens</th></tr>
           <tr><td><code>claude_code</code></td><td>Loaded as a real Claude Code session, full history, and opened in your terminal. No <code>claude</code> command? carry runs it with npx.</td></tr>
           <tr><td><code>claude_app</code></td><td>Same session, opened in the Claude desktop app's Code tab. No terminal tool needed.</td></tr>
           <tr><td><code>codex</code></td><td>Converted into a Codex session and opened with <code>codex</code>, the copy inside ChatGPT for Mac, or npx.</td></tr>
           <tr><td><code>codex_app</code></td><td>Same session, opened in the ChatGPT app for Mac (which handles Codex links) or the Codex app. No terminal tool needed.</td></tr>
-          <tr><td><code>opencode</code> · <code>cursor</code> · <code>pi</code></td><td>Converted by txcript. Less tested.</td></tr>
+          <tr><td><code>cursor</code> · <code>cursor_desktop</code> · <code>opencode</code> · <code>pi</code> · <code>antigravity</code></td><td>A real session in the Cursor CLI (<code>agent</code>), the Cursor app, OpenCode, Pi or the Antigravity CLI (<code>agy</code>), converted by txcript. Less tested.</td></tr>
+          <tr><td><code>gemini</code> · <code>hermes</code></td><td>These can't import a chat. carry writes <code>.carry/HANDOFF.md</code> and <code>.carry/transcript.md</code> and starts the tool on them (<code>gemini -i</code>, <code>hermes chat -q</code>).</td></tr>
           <tr><td><code>chat</code></td><td>For a plain chat in claude.ai, ChatGPT or the Claude app: copies a prompt and shows the handoff file to attach.</td></tr>
           <tr><td><code>here</code></td><td>Prints the handoff and history, for an AI that is already reading your terminal.</td></tr>
         </table></div>

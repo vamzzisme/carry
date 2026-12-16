@@ -269,7 +269,31 @@ async function viaBrowser(link) {
 // The code itself travels through git.
 const INSTRUCTION_FILES = ['CLAUDE.md', 'AGENTS.md', path.join('.claude', 'CLAUDE.md')];
 const ccDirName = p => p.replace(/[^A-Za-z0-9]/g, '-'); // how Claude Code names ~/.claude/projects/<folder>
-const memoryDir = root => path.join(HOME, '.claude', 'projects', ccDirName(root), 'memory');
+const memoryDir = root => path.join(HOME, '.claude', 'projects', ccDirName(mainCheckout(root)), 'memory');
+// Claude Code keeps a git worktree's memory under its main checkout, so worktrees share it.
+const mains = new Map();
+function mainCheckout(root) {
+  if (!mains.has(root)) {
+    const r = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: root, encoding: 'utf8' });
+    mains.set(root, r.status === 0 && r.stdout.trim().endsWith('.git') ? path.dirname(r.stdout.trim()) : root);
+  }
+  return mains.get(root);
+}
+// Codex keeps one memory for every project: task groups in MEMORY.md ("applies_to: cwd=...") and one summary per chat
+// ("cwd: ..."). Take the parts whose folder is inside this project, as codex/<file>.
+const CODEX_MEM = path.join(HOME, '.codex', 'memories');
+function codexMemory(root) {
+  const out = {}, inside = m => m && within(m[1].trim(), root);
+  let idx = ''; try { idx = fs.readFileSync(path.join(CODEX_MEM, 'MEMORY.md'), 'utf8'); } catch {}
+  const groups = idx.split(/^(?=# Task Group:)/m).filter(g => inside(g.match(/^applies_to: cwd=([^;\n]+)/m)));
+  if (groups.length) out['codex/MEMORY.md'] = groups.join('\n').trim() + '\n';
+  for (const f of walk(path.join(CODEX_MEM, 'rollout_summaries'), n => n.endsWith('.md'))) {
+    const t = fs.readFileSync(f, 'utf8');
+    if (inside(t.match(/^cwd: (.+)$/m))) out[`codex/${path.basename(f)}`] = t;
+  }
+  return out;
+}
+const projectMemory = root => ({ ...readMd(memoryDir(root)), ...codexMemory(root) });
 const within = (p, root) => { const r = path.relative(root, p); return r === '' || (!r.startsWith('..') && !path.isAbsolute(r)); };
 
 function projectRoot(dir) {
@@ -291,7 +315,7 @@ function readMd(dir) {
 function projectBrief(p) {
   const sec = (title, files) => Object.keys(files).length
     ? `\n\n## ${title}\n` + Object.entries(files).map(([f, t]) => `\n### ${f}\n\n${t.trim()}`).join('\n') : '';
-  return `${p.handoff.trim()}${sec('Project memory (Claude Code notes)', p.memory)}${sec('Project instructions', p.instructions)}` +
+  return `${p.handoff.trim()}${sec('Project memory (Claude Code and Codex notes)', p.memory)}${sec('Project instructions', p.instructions)}` +
     `\n\n## Chats in this pack\n${p.chats.map(ch => `- ${ch.name} (${ch.from})`).join('\n')}\n`;
 }
 
@@ -330,7 +354,7 @@ function projectIndex(c) {
   }
   const list = [...projects.values()].map(p => ({ ...p,
     last: Math.max(...p.chats.map(s => s.mtime)),
-    notes: Object.keys(readMd(memoryDir(p.root))).filter(f => f !== 'MEMORY.md').length }));
+    notes: Object.keys(projectMemory(p.root)).filter(f => f !== 'MEMORY.md').length }));
   // Name = folder name; if two repos share it, prefix the parent folder.
   const base = p => slug(path.basename(p.root).replace(/[-_]/g, ' '));
   for (const p of list) p.name = list.filter(q => base(q) === base(p)).length > 1
@@ -359,7 +383,7 @@ function buildProject(c, proj, { handoffFile, max = 5, add = [], skip = [], rela
     `Latest chat started with: ${firstPrompt(packs[0].pack).slice(0, 600)}`].join('\n');
   // Chats were redacted in buildPack; redact the rest the same way.
   // carry's own handoff notes (and their index lines) belong to this laptop, not to the next person.
-  const memory = Object.fromEntries(Object.entries(readMd(memoryDir(root))).filter(([f]) => !f.startsWith('carry-handoff-'))
+  const memory = Object.fromEntries(Object.entries(projectMemory(root)).filter(([f]) => !f.startsWith('carry-handoff-'))
     .map(([f, t]) => [f, f === 'MEMORY.md' ? t.split('\n').filter(l => !l.includes('(carry-handoff-')).join('\n') : t]));
   const { text, count } = redact(JSON.stringify({ handoff, memory, instructions }));
   const rest = JSON.parse(text);
@@ -374,11 +398,11 @@ function buildProject(c, proj, { handoffFile, max = 5, add = [], skip = [], rela
 // friend returns a project (incoming = their name), a note they changed is saved next to yours as <note>.from-<them>.md.
 // Returns the folder and the sessions it wrote, so callers can name and track them.
 function openProject(p, to, args, txPath, incoming) {
-  const dir = path.resolve(flag(args, '--dir') || process.cwd()), name = p.meta.name;
+  const dir = path.resolve(flag(args, '--dir') || p.localCwd || process.cwd()), name = p.meta.name;
   const latest = p.chats[0];
   if (to === 'here') return args.includes('--json') ? printJson({ handoff: projectBrief(p), transcript: latest ? latest.transcript : '' })
     : console.log(`${projectBrief(p)}\n---\n\n${latest ? latest.transcript : ''}`);
-  if (to === 'chat' || !CONTINUE_TOOLS.includes(to)) return handToChat(name, projectBrief(p), latest ? latest.transcript : '');
+  if (to === 'chat' || !(CONTINUE_TOOLS.includes(to) || HANDOFF_TOOLS[to])) return handToChat(name, projectBrief(p), latest ? latest.transcript : '');
   const wrote = [], kept = [], extraIndex = [];
   const put = (file, text) => {
     if (fs.existsSync(file)) return kept.push(file);
@@ -401,6 +425,7 @@ function openProject(p, to, args, txPath, incoming) {
     // MEMORY.md is the index Claude reads at session start: add the incoming lines it doesn't have yet.
     const idx = path.join(mem, 'MEMORY.md'), have = fs.existsSync(idx) ? fs.readFileSync(idx, 'utf8') : '';
     const add = [...(p.memory['MEMORY.md'] || '').split('\n'), ...extraIndex,
+      ...(p.memory['codex/MEMORY.md'] ? ['- [Codex notes](codex/MEMORY.md) — what Codex learned on this project'] : []),
       `- [${incoming ? `Update from ${from}` : `Handoff from ${from}`}](${handoffNote}) — ${incoming ? 'what they did on your project' : 'start here: where the project stands'}`]
       .filter(l => l.trim() && !have.includes(l.trim()));
     if (add.length) { fs.writeFileSync(idx, (have && !have.endsWith('\n') ? have + '\n' : have) + add.join('\n') + '\n'); wrote.push(idx); }
@@ -408,7 +433,7 @@ function openProject(p, to, args, txPath, incoming) {
     fs.mkdirSync(path.join(dir, '.carry'), { recursive: true });
     fs.writeFileSync(path.join(dir, '.carry', incoming ? `UPDATE-from-${slug(incoming)}.md` : 'HANDOFF.md'), p.handoff);
     for (const [f, t] of Object.entries(p.memory)) putNote(path.join(dir, '.carry', 'memory', f), t);
-    const agents = path.join(dir, 'AGENTS.md'), line = 'Shared project context (carry): read .carry/HANDOFF.md and .carry/memory/ before starting.';
+    const agents = path.join(dir, HANDOFF_TOOLS[to]?.[0] || 'AGENTS.md'), line = 'Shared project context (carry): read .carry/HANDOFF.md and .carry/memory/ before starting.';
     const cur = fs.existsSync(agents) ? fs.readFileSync(agents, 'utf8') : '';
     if (!cur.includes(line)) { fs.writeFileSync(agents, `${cur}${cur && !cur.endsWith('\n') ? '\n' : ''}\n${line}\n`); wrote.push(agents); }
   }
@@ -416,6 +441,12 @@ function openProject(p, to, args, txPath, incoming) {
   wrote.forEach(f => console.log(`  wrote ${f}`));
   kept.forEach(f => console.log(`  kept your existing ${f}`));
   if (to !== 'claude_code') console.log('  tip: add .carry/ to .gitignore');
+  if (HANDOFF_TOOLS[to]) { // can't import chats: the newest one goes in as a transcript
+    if (latest) fs.writeFileSync(path.join(dir, '.carry', 'transcript.md'), latest.transcript);
+    const cmd = HANDOFF_TOOLS[to][1](HANDOFF_PROMPT);
+    console.log(`\n  resume with: ${cmd}`);
+    return { dir, opened: [], cmd };
+  }
   // Oldest first, so the newest chat is the last one written and the resume command printed last.
   let status = 0;
   const opened = [];
@@ -546,7 +577,10 @@ async function returnProject(c, name, bp, handoffFile) {
 }
 
 // ---------- commands ----------
-const CONTINUE_TOOLS = ['claude_code', 'codex', 'opencode', 'cursor', 'pi', 'antigravity']; // txcript can write these natively
+const CONTINUE_TOOLS = ['claude_code', 'codex', 'opencode', 'cursor', 'cursor_desktop', 'pi', 'antigravity']; // txcript can write these natively
+// These can't import a chat (Hermes, Gemini CLI): the handoff and transcript go in .carry/ and the tool starts on them.
+const HANDOFF_PROMPT = 'Read .carry/HANDOFF.md (and .carry/transcript.md if you need detail), tell me where we left off, then continue.';
+const HANDOFF_TOOLS = { gemini: ['GEMINI.md', pr => `gemini -i "${pr}"`], hermes: ['AGENTS.md', pr => `hermes chat -q "${pr}"`] };
 const cmds = {
   async setup(args) {
     const c = load();
@@ -622,7 +656,7 @@ const cmds = {
       return console.log('\nDetails: carry projects <name>   Share: carry share --project <name>');
     }
     const p = list.find(x => x.name === ref) || die(`No project named "${ref}". Try: carry projects`);
-    console.log(`${p.name}  ${home(p.root)}  ·  ${p.notes} Claude memory note(s)\n\nChats started here (newest first; the first 5 are shared by default):`);
+    console.log(`${p.name}  ${home(p.root)}  ·  ${p.notes} memory note(s) (Claude Code, Codex)\n\nChats started here (newest first; the first 5 are shared by default):`);
     p.chats.forEach((s, i) => console.log(`  ${String(i + 1).padStart(2)}. ${s.name.padEnd(36)} ${s.harness.padEnd(12)} ${ago(s.mtime)}`));
     if (p.related.length) {
       console.log('\nRelated chats (started elsewhere, worked on this project\'s files):');
@@ -766,12 +800,16 @@ const cmds = {
       const f = c.friends[item.pair];
       p = JSON.parse(unseal(f.in.key, await storeGet(c, f.in.store, item.file)));
       (c.seen ||= {})[`${item.pair}:${item.kind}:${item.name}`] = item.at;
+    } else if (args.includes('--project')) { // one of this laptop's projects, into another tool here
+      const proj = findProject(c, ref);
+      p = buildProject(c, proj, { max: Number(flag(args, '--chats')) || 5 });
+      if (!flag(args, '--dir')) p.localCwd = proj.root;
     } else { // a chat on this laptop opens straight from its session file (a fresh copy, secrets redacted); else a shared pack
       const local = named(c, Infinity).find(s => s.name === ref);
       p = local ? buildPack(c, local) : await readPack(c, ref);
       if (local && !flag(args, '--dir') && p.pack.cwd && fs.existsSync(p.pack.cwd)) p.localCwd = p.pack.cwd; // same laptop: stay in its folder
     }
-    const name = p.meta.name, cwd = p.localCwd || process.cwd();
+    const name = p.meta.name, cwd = path.resolve(flag(args, '--dir') || p.localCwd || process.cwd());
     if (flag(args, '--to') !== 'here' || item) logEvent(c, { what: 'opened', name, kind: p.kind === 'project' ? 'project' : 'chat', from: item?.from, in: flag(args, '--to') || 'claude_code' });
 
     if (p.kind === 'project') {
@@ -782,10 +820,23 @@ const cmds = {
         if (item && !back) (c.borrowedProjects ||= {})[name] = { pair: item.pair, owner: item.from, dir: r.dir, chats: r.opened, at: Date.now(), autoReturn: !!item.autoReturn };
         if (item && !back) console.log(`\nWhen you're done here: carry return --project ${name}  (sends it back to ${item.from})`);
       }
-      return save(c);
+      save(c);
+      const newest = r?.opened.at(-1)?.key.split(':').pop();
+      if (noResume || !r) return;
+      if (app && newest && openTarget(app[1](newest))) return console.log(`\nOpening its newest chat in ${app[2]}.`);
+      if (r.cmd) launch(r.cmd, r.dir);
+      return;
     }
     if (to === 'here') { save(c); return args.includes('--json') ? printJson({ handoff: p.handoff, transcript: p.transcript }) : console.log(`${p.handoff}\n\n---\n\n${p.transcript}`); } // for an AI reading stdout (MCP, skills)
     if (!p.pack && to !== 'chat') die(`"${name}" is a summary shared from a chat app, not a full chat. Open it with --to chat or --to here.`);
+    if (HANDOFF_TOOLS[to]) {
+      const d = path.join(cwd, '.carry'); fs.mkdirSync(d, { recursive: true });
+      fs.writeFileSync(path.join(d, 'HANDOFF.md'), p.handoff); fs.writeFileSync(path.join(d, 'transcript.md'), p.transcript);
+      const cmd = HANDOFF_TOOLS[to][1](HANDOFF_PROMPT);
+      console.log(`Wrote ${d}/HANDOFF.md and transcript.md (${to} can't import a chat, so it starts from these).\n  resume with: ${cmd}`);
+      save(c);
+      return noResume ? undefined : launch(cmd, cwd);
+    }
     if (!tool) { save(c); return handToChat(name, p.handoff, p.transcript); }
 
     // A friend sent back a chat you shared: continue from their latest, unless you also kept going here.
@@ -923,7 +974,7 @@ function continueIn(pack, to, cwd, txPath) {
   if (r.error) die(`Couldn't run txcript at ${txPath}: ${r.error.message}`);
   process.stdout.write(r.stdout || ''); process.stderr.write(r.stderr || '');
   const cmd = ((r.stdout || '').match(/resume with: (.+)$/m) || [])[1]?.trim();
-  return { status: r.status, id: cmd && cmd.split(/\s+/).pop(), cmd };
+  return { status: r.status, id: (cmd?.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i) || [])[0], cmd }; // claude --resume <id>, agent --resume=<id>, cursor (none)
 }
 // No `claude` or `codex` command installed (only the desktop apps)? Run the same tool through npx; nothing to install.
 const NPX = { claude: '@anthropic-ai/claude-code', codex: '@openai/codex' };
@@ -1015,7 +1066,7 @@ carry return <chat> | return --project <name>    send a chat/project you opened 
 carry install-hook                               run carry sync after each Claude Code session (for --auto-return)
 carry history                                    what you shared, sent, opened, returned and paired
 carry sync | packs        (list, projects, packs, friends, inbox and history take --json)
-carry open <name | file.carry | Drive link> [--to claude_code|claude_app|codex|codex_app|opencode|cursor|pi|chat|here] [--dir project folder]
+carry open <name | file.carry | Drive link> [--to claude_code|claude_app|codex|codex_app|cursor|cursor_desktop|opencode|pi|antigravity|gemini|hermes|chat|here] [--project] [--dir folder]
 carry app                                        a page in your browser: what you shared and received, friends, share/open
 carry mcp                                        run as an MCP server (Claude Desktop, Codex, ChatGPT, Cursor)
 carry completion zsh|bash|powershell             print the Tab completion script (carry setup turns it on for you)
