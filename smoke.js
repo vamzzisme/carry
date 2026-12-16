@@ -126,6 +126,11 @@ const projChat = { meta: { id: '22222222-3333-4444-5555-666666666666', timestamp
 fs.writeFileSync(path.join(ccProj, '22222222-3333-4444-5555-666666666666.jsonl'), tx.fromCommon(JSON.stringify(projChat), 'claude_code'));
 fs.writeFileSync(path.join(ccProj, 'memory', 'MEMORY.md'), '- [Stripe decision](stripe.md) — we use Stripe Checkout, not Elements\n');
 fs.writeFileSync(path.join(ccProj, 'memory', 'stripe.md'), '---\nname: stripe\n---\nWe chose Stripe Checkout because it handles tax.');
+// Codex memory is one global file: only the task groups and chat summaries whose folder is in this project count.
+const cxMem = path.join(home, '.codex', 'memories'); fs.mkdirSync(path.join(cxMem, 'rollout_summaries'), { recursive: true });
+fs.writeFileSync(path.join(cxMem, 'MEMORY.md'), `# Task Group: Billing\n\napplies_to: cwd=${fs.realpathSync(proj)}; reuse_rule=x\n\nInvoices are rounded per line, not per total.\n\n# Task Group: Other\n\napplies_to: cwd=/elsewhere; reuse_rule=x\n\nUnrelated secret plan.\n`);
+fs.writeFileSync(path.join(cxMem, 'rollout_summaries', 'billing-run.md'), `thread_id: 1\ncwd: ${fs.realpathSync(proj)}\n\n# Ran the billing tests\n`);
+fs.writeFileSync(path.join(cxMem, 'rollout_summaries', 'other-run.md'), 'thread_id: 2\ncwd: /elsewhere\n\n# Other\n');
 // A chat started outside the repo (e.g. its parent folder) that edited the repo's files: shows up as "related".
 const realProj = fs.realpathSync(proj), ws = path.join(home, 'workspace'); fs.mkdirSync(ws);
 const relChat = { meta: { id: '44444444-5555-6666-7777-888888888888', timestamp: ts, cwd: fs.realpathSync(ws) }, messages: [
@@ -134,10 +139,10 @@ const relChat = { meta: { id: '44444444-5555-6666-7777-888888888888', timestamp:
 const wsDir = path.join(home, '.claude', 'projects', fs.realpathSync(ws).replace(/[^A-Za-z0-9]/g, '-'));
 fs.mkdirSync(wsDir, { recursive: true });
 fs.writeFileSync(path.join(wsDir, '44444444-5555-6666-7777-888888888888.jsonl'), tx.fromCommon(JSON.stringify(relChat), 'claude_code'));
-assert.match(carry('projects'), /billing-app\s+1 chat\(s\) \+1 related\s+1 note\(s\)/);
+assert.match(carry('projects'), /billing-app\s+1 chat\(s\) \+1 related\s+3 note\(s\)/);
 assert.match(carry('projects', 'billing-app'), /Related chats[\s\S]*add-tax-rounding-to-billing/);
 // By name, default: only chats started in the repo, with a hint about the related one.
-assert.match(carry('share', '--project', 'billing-app'), /Shared project "billing-app" \(1 chat\(s\): refactor-the-billing-module; 1 memory note\(s\), 1 instruction file\(s\)\)[\s\S]*1 related chat\(s\)[\s\S]*add-tax-rounding-to-billing/);
+assert.match(carry('share', '--project', 'billing-app'), /Shared project "billing-app" \(1 chat\(s\): refactor-the-billing-module; 3 memory note\(s\), 1 instruction file\(s\)\)[\s\S]*1 related chat\(s\)[\s\S]*add-tax-rounding-to-billing/);
 // --add pulls the related chat in (newest first in the pack).
 assert.match(carry('share', '--project', 'billing-app', '--add', 'add-tax-rounding-to-billing'), /\(2 chat\(s\): .*add-tax-rounding-to-billing.*refactor-the-billing-module|\(2 chat\(s\): .*refactor-the-billing-module.*add-tax-rounding-to-billing/);
 assert.match(carry('share', '--project', proj, '--related', '--skip', 'refactor-the-billing-module'), /\(1 chat\(s\): add-tax-rounding-to-billing;/);
@@ -145,6 +150,7 @@ carry('share', '--project', proj); // leave the pack as the default one for the 
 const here = carry('open', 'billing-app', '--to', 'here');
 assert.match(here, /Stripe Checkout because it handles tax/);
 assert.match(here, /Never touch prod/);
+assert.match(here, /rounded per line/); assert.doesNotMatch(here, /Unrelated secret plan/); // Codex notes, this project only
 assert.match(here, /refactor-the-billing-module/);
 
 // Open into real tools (needs txcript: ./bin from npm install, or fetched on first use).
@@ -168,6 +174,16 @@ assert.match(here, /refactor-the-billing-module/);
   assert.match(carry('open', 'billing-app', '--to', 'codex', '--dir', sam), /resume with: codex resume/);
   assert.match(fs.readFileSync(path.join(sam, 'AGENTS.md'), 'utf8'), /read \.carry\/HANDOFF\.md/);
   assert(fs.existsSync(path.join(sam, '.carry', 'memory', 'stripe.md')));
+  assert(fs.existsSync(path.join(sam, '.carry', 'memory', 'codex', 'MEMORY.md')));
+  // Tools that can't import a chat (Gemini CLI, Hermes): handoff + transcript in .carry/, pointer in their own file.
+  const gem = path.join(home, 'gem-billing'); fs.mkdirSync(gem);
+  assert.match(carry('open', 'billing-app', '--to', 'gemini', '--dir', gem, '--no-resume'), /resume with: gemini -i/);
+  assert.match(fs.readFileSync(path.join(gem, 'GEMINI.md'), 'utf8'), /\.carry\/HANDOFF\.md/);
+  assert(fs.existsSync(path.join(gem, '.carry', 'transcript.md')));
+  const her = path.join(home, 'hermes-chat'); fs.mkdirSync(her);
+  assert.match(carry('open', path.join(share, 'fix-the-login-bug-please.carry'), '--to', 'hermes', '--dir', her, '--no-resume'), /resume with: hermes chat -q/);
+  // A project on this laptop opens in its own folder (no share needed).
+  assert.match(carry('open', 'billing-app', '--project', '--to', 'codex', '--no-resume'), new RegExp(`wrote ${path.join(fs.realpathSync(proj), '.carry', 'memory').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   // As text, for the app's web chat and download targets.
   const asText = JSON.parse(carry('open', 'billing-app', '--to', 'here', '--json'));
   assert(asText.handoff && typeof asText.transcript === 'string', 'open --to here --json');

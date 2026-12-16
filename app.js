@@ -7,7 +7,7 @@ const { openTarget } = require('./system');
 
 const CARRY = path.join(__dirname, 'carry.js');
 const PAGE = path.join(__dirname, 'app.html');
-const TOOLS = ['claude_code', 'claude_app', 'codex', 'codex_app', 'chat'];
+const TOOLS = ['claude_code', 'claude_app', 'codex', 'codex_app', 'cursor', 'cursor_desktop', 'opencode', 'pi', 'antigravity', 'gemini', 'hermes', 'chat'];
 const AS_TEXT = ['chatgpt_web', 'claude_web', 'files']; // the page gets the handoff text: to paste into a web chat, or to download
 const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
 const HEARTBEAT = 90e3, IDLE = 30 * 60e3; // page pings every 20 s; quit when it stops, or after 30 min without a real request
@@ -24,12 +24,16 @@ function carry(args, timeout = 3 * 60e3) {
   });
 }
 const json = async args => { const r = await carry(args); try { return JSON.parse(r.out); } catch { throw new Error(r.err || r.out || 'carry failed'); } };
-// Which desktop apps are installed. On this Mac ChatGPT.app is bundle com.openai.codex and handles codex:// links, so a
-// chat written as a Codex session opens in the ChatGPT app. ponytail: macOS only; elsewhere null and the page shows every target.
+// Which tools are installed, so the page lists those first. ChatGPT.app is bundle com.openai.codex and handles codex://
+// links, so a chat written as a Codex session opens in the ChatGPT app. ponytail: desktop apps are checked on macOS only
+// (elsewhere null = unknown, and the page offers them anyway); command-line tools are looked up on PATH everywhere.
+const CLIS = { claude_code: ['claude'], codex: ['codex'], cursor: ['agent', 'cursor-agent'], opencode: ['opencode'], pi: ['pi'], antigravity: ['agy'], gemini: ['gemini'], hermes: ['hermes'] };
+const onPath = bin => (process.env.PATH || '').split(path.delimiter).some(d => d && ['', '.cmd', '.exe'].some(e => fs.existsSync(path.join(d, bin + e))));
 function apps() {
-  if (process.platform !== 'darwin') return null;
   const has = n => ['/Applications', path.join(os.homedir(), 'Applications')].some(d => fs.existsSync(path.join(d, n)));
-  return { chatgpt: has('ChatGPT.app') || has('Codex.app'), claude: has('Claude.app') };
+  const mac = process.platform === 'darwin';
+  return { chatgpt: mac ? has('ChatGPT.app') || has('Codex.app') : null, claude: mac ? has('Claude.app') : null, cursor: mac ? has('Cursor.app') : null,
+    cli: Object.fromEntries(Object.entries(CLIS).map(([k, bins]) => [k, bins.some(onPath)])) };
 }
 // Chats and projects you opened from a friend and can send back (`carry return`).
 function borrowed(c) {
@@ -81,21 +85,22 @@ function serve(args = []) {
     },
     'POST /api/open': async b => {
       if (!TOOLS.includes(b.to) && !AS_TEXT.includes(b.to)) throw new Error('Unknown tool.');
-      let ref; // an inbox item by number, or one of this laptop's chats by name (to move it to another tool here)
+      let ref, extra = []; // an inbox item by number, or one of this laptop's chats or projects by name (to move it to another tool here)
       if (b.chat != null) { if (!known.chats.includes(b.chat)) throw new Error('Unknown chat. Reload the page.'); ref = b.chat; }
+      else if (b.project != null) { if (!known.projects.includes(b.project)) throw new Error('Unknown project. Reload the page.'); ref = b.project; extra = ['--project']; }
       else {
         const item = (config().lastInbox || [])[Number(b.n) - 1];
         if (!Number.isInteger(b.n) || !item || item.name !== b.name) throw new Error('The inbox changed. Reload the page.');
         ref = String(b.n);
       }
       if (AS_TEXT.includes(b.to)) { // chats: handoff + transcript; projects: brief + latest chat
-        const r = await carry(['open', ref, '--to', 'here', '--json']);
+        const r = await carry(['open', ref, ...extra, '--to', 'here', '--json']);
         if (!r.ok) return r;
         const t = JSON.parse(r.out);
         return { ok: true, handoff: t.handoff || '', transcript: t.transcript || '' };
       }
-      // Coding tools: write the session and return the resume command (no terminal here to run it in). Apps open themselves.
-      return carry(['open', ref, '--to', b.to, ...(/^(claude_code|codex)$/.test(b.to) ? ['--no-resume'] : [])], 5 * 60e3);
+      // Terminal tools: write the session and return the resume command (no terminal here to run it in). Apps open themselves.
+      return carry(['open', ref, ...extra, '--to', b.to, ...(/_app$|^cursor_desktop$|^chat$/.test(b.to) ? [] : ['--no-resume'])], 5 * 60e3);
     },
     'POST /api/pair': async b => { // invite: a name or email, prints a code to send. code: a friend's code, pairs and may print one back
       if (b.code != null) {

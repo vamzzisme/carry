@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+- Projects pick up Codex memory: the task groups and chat summaries in `~/.codex/memories` whose folder is inside the
+  project. Git worktrees now read Claude Code's memory from the main checkout, where Claude Code keeps it.
+- Open a whole project on this computer in another tool: `carry open <project> --project --to <tool>`, or Open in… on a
+  project in carry app. The ChatGPT and Claude apps open the newest chat.
+- More tools: `cursor_desktop` (Cursor app) and `antigravity` as real sessions; `gemini` and `hermes` start from the
+  handoff and transcript in `.carry/`. carry app lists the tools it finds first; the rest sit under "Not found".
+- `carry open --dir` now works for chats too.
+- carry app: wider Open dialog with targets grouped by kind, command and buttons in one footer, help tips open to the left.
+
 ## 0.5.1 (2026-12-15)
 - Fixed: sharing a chat by link for the first time failed with "emails is not iterable" (carry app and `carry share --link`).
 - Fixed: `carry setup --with <emails>` could overwrite your paired friends. Those emails are now kept separately, and
