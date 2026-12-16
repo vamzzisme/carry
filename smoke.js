@@ -202,6 +202,12 @@ assert.match(here, /refactor-the-billing-module/);
     assert.strictEqual(rebound, 403, 'rebinding host');
     assert.strictEqual((await call('/api/ping', { body: {}, headers: { Origin: 'https://evil.example' } })).status, 403, 'other origin');
     assert.strictEqual((await call('/api/ping', { body: {} })).status, 200, 'own origin accepted');
+    // Many carry processes at once (as /api/state runs them) must not wipe the config.
+    const before = JSON.parse(fs.readFileSync(path.join(home, '.carry', 'config.json'), 'utf8'));
+    await Promise.all(Array.from({ length: 12 }, () => call('/api/state')));
+    const after = JSON.parse(fs.readFileSync(path.join(home, '.carry', 'config.json'), 'utf8'));
+    assert.deepStrictEqual(Object.keys(after.shared).sort(), Object.keys(before.shared).sort(), 'parallel reads keep every share');
+    assert(after.shared['fix-the-login-bug-please'].at, 'share time kept');
     const st = await call('/api/state');
     assert.strictEqual(st.status, 200);
     assert(st.json.chats.some(c => c.name === 'fix-the-login-bug-please'), 'chats listed');

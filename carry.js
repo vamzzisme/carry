@@ -27,16 +27,39 @@ async function txcriptPath() {
 }
 
 // ---------- config ----------
+// carry app runs several carry processes at once, so config writes are atomic (temp file + rename), a config that
+// doesn't parse is an error (never silently replaced by an empty one), and save() only writes back the top-level keys
+// this process changed, on top of whatever is on disk now. ponytail: two processes changing the same key at once still
+// race (last one wins); a lock file if that ever shows up.
+let loaded = {};
+function readConf() {
+  let text;
+  try { text = fs.readFileSync(CONF, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return {}; throw e; }
+  try { return JSON.parse(text); } catch { die(`${CONF} is damaged (not valid JSON). Fix or remove it, then try again.`); }
+}
 function load() {
-  let c;
-  try { c = JSON.parse(fs.readFileSync(CONF, 'utf8')); } catch { return { names: {}, shared: {} }; }
+  const c = readConf();
+  loaded = JSON.parse(JSON.stringify(c));
+  c.names ||= {}; c.shared ||= {};
   // Before 0.4.0 `friends` was the email list from `setup --with`; it is now the paired friends. Keep the list as shareWith.
   if (Array.isArray(c.friends)) { c.shareWith = c.friends; c.friends = {}; }
   return c;
 }
+function save(c) {
+  fs.mkdirSync(path.dirname(CONF), { recursive: true });
+  const disk = fs.existsSync(CONF) ? readConf() : {}, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const k of new Set([...Object.keys(c), ...Object.keys(loaded)])) {
+    if (same(c[k], loaded[k])) continue; // untouched here: keep what's on disk
+    if (c[k] === undefined) delete disk[k]; else disk[k] = c[k];
+  }
+  const tmp = `${CONF}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(disk, null, 2));
+  fs.renameSync(tmp, CONF);
+  loaded = JSON.parse(JSON.stringify(disk));
+  Object.assign(c, disk);
+}
 // A short timeline for `carry history` and `carry app`: what was shared, sent, opened, returned and paired, newest last.
 const logEvent = (c, e) => { c.history = [...(c.history || []), { at: Date.now(), ...e }].slice(-200); };
-function save(c) { fs.mkdirSync(path.dirname(CONF), { recursive: true }); fs.writeFileSync(CONF, JSON.stringify(c, null, 2)); }
 function needFolder(c) {
   if (!c.folder) die('No share folder yet. Run: carry setup [folder]');
   return c.folder;

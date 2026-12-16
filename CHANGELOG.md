@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Fixed: running several carry commands at once (as carry app does) could wipe `~/.carry/config.json` (shares, chat
+  names, friends). Writes are now atomic, a damaged config is reported instead of replaced, and each command only
+  writes back what it changed.
+
 ## 0.5.3 (2026-12-16)
 - 0.5.2 never reached npm: the publish step took an empty `npm view` answer as "already published". Fixed; 0.5.3 has
   everything in 0.5.2 (Codex and worktree memory, opening whole projects in any tool, the Cursor app and Antigravity, the wider Open dialog), without Gemini and Hermes.
