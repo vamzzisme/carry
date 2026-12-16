@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.2 (2026-12-16)
 - Projects pick up Codex memory: the task groups and chat summaries in `~/.codex/memories` whose folder is inside the
   project. Git worktrees now read Claude Code's memory from the main checkout, where Claude Code keeps it.
 - Open a whole project on this computer in another tool: `carry open <project> --project --to <tool>`, or Open in… on a
