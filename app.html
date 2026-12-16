@@ -206,7 +206,7 @@ dialog .help::after{left:auto!important;right:-10px}
 
 <dialog id="openDlg">
   <form method="dialog" id="openForm">
-    <h3><span id="openTitle">Open</span> <span class="help" tabindex="0" data-tip="Coding tools get the full chat as a real session you can keep going in. Web chats can't import a chat, so carry copies the handoff summary for you to paste."></span></h3>
+    <h3><span id="openTitle">Open</span> <span class="help" tabindex="0" data-tip="Every tool here gets the real thing: the full chat as a session you keep going in, or for a project, its chats plus its memory notes. Tools that can only take a pasted summary are left out."></span></h3>
     <p class="meta" id="openFrom"></p>
         <div id="targets"></div>
     <div class="out" id="openOut" hidden></div>
@@ -519,15 +519,10 @@ function targets(r) {
     ['cursor_desktop', 'Cursor app', `Writes ${sessions} into Cursor's chat history and opens Cursor.`, 'Desktop apps', app('cursor')],
     ['claude_code', 'Claude Code', project ? 'Memory notes where Claude reads them, the handoff as a note, its chats as sessions.' : 'A real Claude Code session. You get the command that resumes it.', 'Terminal tools', true],
     ['codex', 'Codex CLI', project ? 'Chats as Codex sessions; notes and handoff in .carry/, pointed to from AGENTS.md.' : 'A real Codex session. You get the command that resumes it.', 'Terminal tools', true],
-    ['gemini', 'Gemini CLI', 'Gemini can\'t import a chat, so the handoff and transcript go in .carry/ and Gemini starts by reading them.', 'Terminal tools', has('gemini')],
-    ['hermes', 'Hermes', 'Hermes can\'t import a chat either: it starts from the handoff and transcript in .carry/.', 'Terminal tools', has('hermes')],
     ['cursor', 'Cursor CLI', `A real Cursor agent session with ${sessions}.`, 'Terminal tools', has('cursor')],
     ['opencode', 'OpenCode', `Imports ${sessions} into OpenCode.`, 'Terminal tools', has('opencode')],
     ['pi', 'Pi', `A real Pi session with ${sessions}.`, 'Terminal tools', has('pi')],
     ['antigravity', 'Antigravity CLI', `A real Antigravity conversation with ${sessions}.`, 'Terminal tools', has('antigravity')],
-    ['chatgpt_web', 'ChatGPT on the web', 'Can\'t import a chat. carry copies the handoff; paste it into a new chat.', 'Web and files', true],
-    ['claude_web', 'claude.ai', 'Same as ChatGPT on the web: copy the handoff, paste it into a new chat.', 'Web and files', true],
-    ['files', 'Download as files', 'handoff.md and transcript.md, to attach anywhere.', 'Web and files', true],
   ];
 }
 function openItem(r) {
@@ -548,38 +543,18 @@ function openItem(r) {
 }
 const openTo = () => ($('targets').querySelector('input:checked') || {}).value;
 function openSummary() {
-  const to = openTo(), text = ['chatgpt_web', 'claude_web', 'files'].includes(to);
-  const proj = pending?.local && pending.kindLabel === 'project';
-  $('openSum').textContent = text ? '' : `Opens in ${proj ? 'the project\'s own folder' : pending?.local ? 'the chat\'s own project folder' : S.data.cwd}. carry never overwrites your files.`;
-  $('openCmdRow').hidden = text;
-  $('openCmd').textContent = text ? '' : `carry open ${pending?.local ? q(pending.name) : pending?.n}${proj ? ' --project' : ''} --to ${to}`;
+  const to = openTo(), proj = pending?.local && pending.kindLabel === 'project';
+  $('openSum').textContent = `Opens in ${proj ? 'the project\'s own folder' : pending?.local ? 'the chat\'s own project folder' : S.data.cwd}. carry never overwrites your files.`;
+  $('openCmd').textContent = `carry open ${pending?.local ? q(pending.name) : pending?.n}${proj ? ' --project' : ''} --to ${to}`;
 }
 $('targets').addEventListener('change', openSummary);
-function download(name, text) {
-  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/markdown' })), download: name });
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-}
-const PROMPT = handoff => `I'm continuing work that started in another AI chat. Here is the handoff:\n\n${handoff}\n\nTell me in two lines where we left off, then continue.`;
 $('openForm').addEventListener('submit', async e => {
   e.preventDefault();
   const to = openTo();
   $('openGo').disabled = true; $('openGo').textContent = 'Opening…';
   try {
     const r = await api('/api/open', pending.local ? { [pending.kindLabel === 'project' ? 'project' : 'chat']: pending.name, to } : { n: pending.n, name: pending.name, to });
-    if (r.handoff != null) { // web chat or files: the page gets the text
-      $('openGo').hidden = true;
-      const slug = pending.name;
-      const acts = to === 'files'
-        ? [['Download handoff.md', () => download(`${slug}-handoff.md`, r.handoff)], r.transcript && ['Download transcript.md', () => download(`${slug}-transcript.md`, r.transcript)]]
-        : [[`Copy and open ${to === 'chatgpt_web' ? 'ChatGPT' : 'claude.ai'}`, async btn => {
-            try { await navigator.clipboard.writeText(PROMPT(r.handoff)); } catch { return show($('openOut'), 'Couldn\'t copy. Use Download handoff.md and attach it instead.', true); }
-            window.open(to === 'chatgpt_web' ? 'https://chatgpt.com/' : 'https://claude.ai/new', '_blank', 'noopener');
-            btn.textContent = 'Copied. Paste it in the new chat';
-          }], ['Download handoff.md', () => download(`${slug}-handoff.md`, r.handoff)]];
-      for (const [l, f] of acts.filter(Boolean)) $('openActs').append(h('button', { class: 'btn primary', type: 'button', 'data-extra': '', on: { click: ev => f(ev.currentTarget) } }, l));
-      show($('openOut'), to === 'files' ? 'Ready. Download the files below.' : 'Ready. The button copies the handoff and opens a new chat in a new tab; paste it there.');
-      load();
-    } else {
+    {
       const text = [r.out, r.err].filter(Boolean).join('\n');
       show($('openOut'), text, !r.ok);
       const cmd = (text.match(/resume with: (.+)$/m) || [])[1];
