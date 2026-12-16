@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.5.3 (2026-12-16)
+- 0.5.2 never reached npm: the publish step took an empty `npm view` answer as "already published". Fixed; 0.5.3 has
+  everything in 0.5.2 (Codex and worktree memory, opening whole projects in any tool, the Cursor app and Antigravity, the wider Open dialog), without Gemini and Hermes.
 - Only end to end transfers are offered: the full chat (or a project's chats and memory notes) as a real session.
   Removed `--to gemini` and `--to hermes` (added in 0.5.2), which only gave the tool a summary to read. carry app no
   longer offers ChatGPT on the web, claude.ai or Download as files. `--to chat` and `--to here` stay in the CLI for the

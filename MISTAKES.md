@@ -68,3 +68,10 @@
 - Symptom: carry app "Anyone with the link" on a never-shared chat failed with `emails is not iterable` (drive.share got the object); `setup --with` would have wiped paired friends and their keys.
 - Cause: one key, two meanings; no migration in `load()`.
 - Rule: when a config key changes shape, give the old meaning a new key, migrate it in `load()`, and grep every `c.<key>` reader before shipping.
+
+## Publish workflow skipped a version that wasn't on npm
+- When: `.github/workflows/publish.yml`, step "Publish (skipped if this version is already on npm)", tag v0.5.2.
+- Did: tested "already published" with the exit code of `npm view "@heyvamz/carry@$v" version`.
+- Symptom: workflow green, GitHub Release v0.5.2 created, but npm still had 0.5.1 (tarball 404).
+- Cause: on CI (npm@latest) the command exited 0 for a missing version (unverified why; locally npm 11 exits 1).
+- Rule: compare the printed version (`[ "$(npm view pkg@$v version)" = "$v" ]`), and after every release check the tarball URL, not the workflow colour.
