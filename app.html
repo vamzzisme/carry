@@ -115,6 +115,10 @@ main{padding:26px 30px 60px;min-width:0}
 select,input[type=text]{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
 dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:hidden auto;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.2)}
 dialog::backdrop{background:rgba(26,22,18,.4)}
+dialog .dhead{position:sticky;top:-24px;z-index:3;display:flex;align-items:flex-start;gap:12px;background:var(--bg);margin:-24px -24px 0;padding:20px 24px 10px}
+dialog .dhead h3{flex:1;min-width:0;margin:0}
+dialog .x{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+dialog .x:hover{background:var(--soft)}
 dialog h3{font:700 22px/1.2 var(--body);letter-spacing:-.01em;margin:0 0 6px;display:flex;align-items:center;gap:10px}
 label.f{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:16px 0 6px}
 .checks label{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}
@@ -187,7 +191,7 @@ dialog .help::after{left:auto!important;right:-10px}
 
 <dialog id="shareDlg">
   <form method="dialog" id="shareForm">
-    <h3>Share <span class="help" tabindex="0" data-tip="carry packs the chat (or project) into one file, replaces secrets like API keys with [REDACTED], and puts it in your own Google Drive or synced folder. carry has no server."></span></h3>
+    <div class="dhead"><h3>Share <span class="help" tabindex="0" data-tip="carry packs the chat (or project) into one file, replaces secrets like API keys with [REDACTED], and puts it in your own Google Drive or synced folder. carry has no server."></span></h3><button class="x" type="button" data-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="seg" role="group" aria-label="What to share"><button type="button" data-kind="chat">A chat</button><button type="button" data-kind="project">A project</button></div>
     <label class="f" for="pick" id="pickLabel">Chat</label>
     <select id="pick" autofocus></select>
@@ -200,13 +204,13 @@ dialog .help::after{left:auto!important;right:-10px}
     <p class="meta" id="shareSum"></p>
     <div class="cmd"><code id="shareCmd"></code><button class="btn small ghost" type="button" data-copy="shareCmd">Copy</button></div>
     <div class="out" id="shareOut" hidden></div>
-    <div class="dact"><button class="btn" type="button" data-close>Close</button><button class="btn primary" id="shareGo" type="submit">Send</button></div>
+    <div class="dact"><button class="btn primary" id="shareGo" type="submit">Send</button></div>
   </form>
 </dialog>
 
 <dialog id="openDlg">
   <form method="dialog" id="openForm">
-    <h3><span id="openTitle">Open</span> <span class="help" tabindex="0" data-tip="Every tool here gets the real thing: the full chat as a session you keep going in, or for a project, its chats plus its memory notes. Tools that can only take a pasted summary are left out."></span></h3>
+    <div class="dhead"><h3><span id="openTitle">Open</span> <span class="help" tabindex="0" data-tip="Every tool here gets the real thing: the full chat as a session you keep going in, or for a project, its chats plus its memory notes. Tools that can only take a pasted summary are left out."></span></h3><button class="x" type="button" data-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <p class="meta" id="openFrom"></p>
         <div id="targets"></div>
     <div class="out" id="openOut" hidden></div>
@@ -214,7 +218,7 @@ dialog .help::after{left:auto!important;right:-10px}
       <p class="meta" id="openSum"></p>
       <div class="frow">
         <div class="cmd" id="openCmdRow"><code id="openCmd"></code><button class="btn small ghost" type="button" data-copy="openCmd">Copy</button></div>
-        <div class="dact" id="openActs"><button class="btn" type="button" data-close>Close</button><button class="btn primary" id="openGo" type="submit">Open</button></div>
+        <div class="dact" id="openActs"><button class="btn primary" id="openGo" type="submit">Open</button></div>
       </div>
     </div>
   </form>
@@ -222,7 +226,7 @@ dialog .help::after{left:auto!important;right:-10px}
 
 <dialog id="pairDlg">
   <form method="dialog" id="pairForm">
-    <h3>Pair with a friend <span class="help" tabindex="0" data-tip="Pairing swaps two short codes once. Each code holds the address of an encrypted inbox and its key. After that you can send each other chats and projects."></span></h3>
+    <div class="dhead"><h3>Pair with a friend <span class="help" tabindex="0" data-tip="Pairing swaps two short codes once. Each code holds the address of an encrypted inbox and its key. After that you can send each other chats and projects."></span></h3><button class="x" type="button" data-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="seg" role="group" aria-label="Pairing step"><button type="button" data-step="invite">Invite someone</button><button type="button" data-step="accept">I got a code</button></div>
     <div id="pairInvite">
       <label class="f" for="pairWho">Their name or email</label>
@@ -235,17 +239,17 @@ dialog .help::after{left:auto!important;right:-10px}
       <p class="meta">Starts with carry2. Paste all of it.</p>
     </div>
     <div class="out" id="pairOut" hidden></div>
-    <div class="dact" id="pairActs"><button class="btn" type="button" data-close>Close</button><button class="btn primary" id="pairGo" type="submit">Make code</button></div>
+    <div class="dact" id="pairActs"><button class="btn primary" id="pairGo" type="submit">Make code</button></div>
   </form>
 </dialog>
 
 <dialog id="projDlg">
   <form method="dialog">
-    <h3 id="projTitle"></h3>
+    <div class="dhead"><h3 id="projTitle"></h3><button class="x" type="button" data-close aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <p class="meta" id="projMeta"></p>
     <div class="list" id="projChats"></div>
     <p class="note" id="projNote"></p>
-    <div class="dact"><button class="btn" type="button" data-close>Close</button><button class="btn" type="button" id="projOpen">Open in…</button><button class="btn primary" type="button" id="projShare">Share this project</button></div>
+    <div class="dact"><button class="btn" type="button" id="projOpen">Open in…</button><button class="btn primary" type="button" id="projShare">Share this project</button></div>
   </form>
 </dialog>
 
