@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.4 (2026-12-16)
 - Fixed: running several carry commands at once (as carry app does) could wipe `~/.carry/config.json` (shares, chat
   names, friends). Writes are now atomic, a damaged config is reported instead of replaced, and each command only
   writes back what it changed.
