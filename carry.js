@@ -402,7 +402,7 @@ function openProject(p, to, args, txPath, incoming) {
   const latest = p.chats[0];
   if (to === 'here') return args.includes('--json') ? printJson({ handoff: projectBrief(p), transcript: latest ? latest.transcript : '' })
     : console.log(`${projectBrief(p)}\n---\n\n${latest ? latest.transcript : ''}`);
-  if (to === 'chat' || !(CONTINUE_TOOLS.includes(to) || HANDOFF_TOOLS[to])) return handToChat(name, projectBrief(p), latest ? latest.transcript : '');
+  if (to === 'chat' || !CONTINUE_TOOLS.includes(to)) return handToChat(name, projectBrief(p), latest ? latest.transcript : '');
   const wrote = [], kept = [], extraIndex = [];
   const put = (file, text) => {
     if (fs.existsSync(file)) return kept.push(file);
@@ -433,7 +433,7 @@ function openProject(p, to, args, txPath, incoming) {
     fs.mkdirSync(path.join(dir, '.carry'), { recursive: true });
     fs.writeFileSync(path.join(dir, '.carry', incoming ? `UPDATE-from-${slug(incoming)}.md` : 'HANDOFF.md'), p.handoff);
     for (const [f, t] of Object.entries(p.memory)) putNote(path.join(dir, '.carry', 'memory', f), t);
-    const agents = path.join(dir, HANDOFF_TOOLS[to]?.[0] || 'AGENTS.md'), line = 'Shared project context (carry): read .carry/HANDOFF.md and .carry/memory/ before starting.';
+    const agents = path.join(dir, 'AGENTS.md'), line = 'Shared project context (carry): read .carry/HANDOFF.md and .carry/memory/ before starting.';
     const cur = fs.existsSync(agents) ? fs.readFileSync(agents, 'utf8') : '';
     if (!cur.includes(line)) { fs.writeFileSync(agents, `${cur}${cur && !cur.endsWith('\n') ? '\n' : ''}\n${line}\n`); wrote.push(agents); }
   }
@@ -441,12 +441,6 @@ function openProject(p, to, args, txPath, incoming) {
   wrote.forEach(f => console.log(`  wrote ${f}`));
   kept.forEach(f => console.log(`  kept your existing ${f}`));
   if (to !== 'claude_code') console.log('  tip: add .carry/ to .gitignore');
-  if (HANDOFF_TOOLS[to]) { // can't import chats: the newest one goes in as a transcript
-    if (latest) fs.writeFileSync(path.join(dir, '.carry', 'transcript.md'), latest.transcript);
-    const cmd = HANDOFF_TOOLS[to][1](HANDOFF_PROMPT);
-    console.log(`\n  resume with: ${cmd}`);
-    return { dir, opened: [], cmd };
-  }
   // Oldest first, so the newest chat is the last one written and the resume command printed last.
   let status = 0;
   const opened = [];
@@ -578,9 +572,6 @@ async function returnProject(c, name, bp, handoffFile) {
 
 // ---------- commands ----------
 const CONTINUE_TOOLS = ['claude_code', 'codex', 'opencode', 'cursor', 'cursor_desktop', 'pi', 'antigravity']; // txcript can write these natively
-// These can't import a chat (Hermes, Gemini CLI): the handoff and transcript go in .carry/ and the tool starts on them.
-const HANDOFF_PROMPT = 'Read .carry/HANDOFF.md (and .carry/transcript.md if you need detail), tell me where we left off, then continue.';
-const HANDOFF_TOOLS = { gemini: ['GEMINI.md', pr => `gemini -i "${pr}"`], hermes: ['AGENTS.md', pr => `hermes chat -q "${pr}"`] };
 const cmds = {
   async setup(args) {
     const c = load();
@@ -824,19 +815,10 @@ const cmds = {
       const newest = r?.opened.at(-1)?.key.split(':').pop();
       if (noResume || !r) return;
       if (app && newest && openTarget(app[1](newest))) return console.log(`\nOpening its newest chat in ${app[2]}.`);
-      if (r.cmd) launch(r.cmd, r.dir);
       return;
     }
     if (to === 'here') { save(c); return args.includes('--json') ? printJson({ handoff: p.handoff, transcript: p.transcript }) : console.log(`${p.handoff}\n\n---\n\n${p.transcript}`); } // for an AI reading stdout (MCP, skills)
     if (!p.pack && to !== 'chat') die(`"${name}" is a summary shared from a chat app, not a full chat. Open it with --to chat or --to here.`);
-    if (HANDOFF_TOOLS[to]) {
-      const d = path.join(cwd, '.carry'); fs.mkdirSync(d, { recursive: true });
-      fs.writeFileSync(path.join(d, 'HANDOFF.md'), p.handoff); fs.writeFileSync(path.join(d, 'transcript.md'), p.transcript);
-      const cmd = HANDOFF_TOOLS[to][1](HANDOFF_PROMPT);
-      console.log(`Wrote ${d}/HANDOFF.md and transcript.md (${to} can't import a chat, so it starts from these).\n  resume with: ${cmd}`);
-      save(c);
-      return noResume ? undefined : launch(cmd, cwd);
-    }
     if (!tool) { save(c); return handToChat(name, p.handoff, p.transcript); }
 
     // A friend sent back a chat you shared: continue from their latest, unless you also kept going here.
@@ -1066,7 +1048,7 @@ carry return <chat> | return --project <name>    send a chat/project you opened 
 carry install-hook                               run carry sync after each Claude Code session (for --auto-return)
 carry history                                    what you shared, sent, opened, returned and paired
 carry sync | packs        (list, projects, packs, friends, inbox and history take --json)
-carry open <name | file.carry | Drive link> [--to claude_code|claude_app|codex|codex_app|cursor|cursor_desktop|opencode|pi|antigravity|gemini|hermes|chat|here] [--project] [--dir folder]
+carry open <name | file.carry | Drive link> [--to claude_code|claude_app|codex|codex_app|cursor|cursor_desktop|opencode|pi|antigravity|chat|here] [--project] [--dir folder]
 carry app                                        a page in your browser: what you shared and received, friends, share/open
 carry mcp                                        run as an MCP server (Claude Desktop, Codex, ChatGPT, Cursor)
 carry completion zsh|bash|powershell             print the Tab completion script (carry setup turns it on for you)

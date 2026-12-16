@@ -175,13 +175,6 @@ assert.match(here, /refactor-the-billing-module/);
   assert.match(fs.readFileSync(path.join(sam, 'AGENTS.md'), 'utf8'), /read \.carry\/HANDOFF\.md/);
   assert(fs.existsSync(path.join(sam, '.carry', 'memory', 'stripe.md')));
   assert(fs.existsSync(path.join(sam, '.carry', 'memory', 'codex', 'MEMORY.md')));
-  // Tools that can't import a chat (Gemini CLI, Hermes): handoff + transcript in .carry/, pointer in their own file.
-  const gem = path.join(home, 'gem-billing'); fs.mkdirSync(gem);
-  assert.match(carry('open', 'billing-app', '--to', 'gemini', '--dir', gem, '--no-resume'), /resume with: gemini -i/);
-  assert.match(fs.readFileSync(path.join(gem, 'GEMINI.md'), 'utf8'), /\.carry\/HANDOFF\.md/);
-  assert(fs.existsSync(path.join(gem, '.carry', 'transcript.md')));
-  const her = path.join(home, 'hermes-chat'); fs.mkdirSync(her);
-  assert.match(carry('open', path.join(share, 'fix-the-login-bug-please.carry'), '--to', 'hermes', '--dir', her, '--no-resume'), /resume with: hermes chat -q/);
   // A project on this laptop opens in its own folder (no share needed).
   assert.match(carry('open', 'billing-app', '--project', '--to', 'codex', '--no-resume'), new RegExp(`wrote ${path.join(fs.realpathSync(proj), '.carry', 'memory').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   // As text, for the app's web chat and download targets.
@@ -219,9 +212,10 @@ assert.match(here, /refactor-the-billing-module/);
     assert(Array.isArray(st.json.projects) && Array.isArray(st.json.history) && Array.isArray(st.json.borrowed), 'v2 state');
     assert.strictEqual((await call('/api/share', { body: { project: 'no-such-project', link: true } })).status, 400, 'unknown project refused');
     assert.strictEqual((await call('/api/return', { body: { name: 'x' } })).status, 400, 'nothing borrowed refused');
-    const local = await call('/api/open', { body: { chat: 'fix-the-login-bug-please', to: 'files' } });
-    assert(local.json.ok && /login/i.test(local.json.transcript) && !/sk-fake/.test(local.json.transcript), 'local chat as files, redacted');
-    assert.strictEqual((await call('/api/open', { body: { chat: '../x', to: 'files' } })).status, 400, 'unknown local chat refused');
+    const local = await call('/api/open', { body: { chat: 'fix-the-login-bug-please', to: 'codex' } });
+    assert(local.json.ok && /resume with: codex resume/.test(local.json.out), 'local chat into Codex from the page');
+    assert.strictEqual((await call('/api/open', { body: { chat: 'fix-the-login-bug-please', to: 'files' } })).status, 400, 'summary-only targets are gone');
+    assert.strictEqual((await call('/api/open', { body: { chat: '../x', to: 'codex' } })).status, 400, 'unknown local chat refused');
     assert.strictEqual((await call('/api/pair', { body: { invite: '--help' } })).status, 400, 'flag-like name refused');
     assert.strictEqual((await call('/api/pair', { body: { code: 'not a code' } })).status, 400, 'bad code refused');
     const inv = await call('/api/pair', { body: { invite: 'riya' } });

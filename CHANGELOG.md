@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Only end to end transfers are offered: the full chat (or a project's chats and memory notes) as a real session.
+  Removed `--to gemini` and `--to hermes` (added in 0.5.2), which only gave the tool a summary to read. carry app no
+  longer offers ChatGPT on the web, claude.ai or Download as files. `--to chat` and `--to here` stay in the CLI for the
+  MCP connector and AI skills.
+
 ## 0.5.2 (2026-12-16)
 - Projects pick up Codex memory: the task groups and chat summaries in `~/.codex/memories` whose folder is inside the
   project. Git worktrees now read Claude Code's memory from the main checkout, where Claude Code keeps it.
