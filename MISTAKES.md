@@ -75,3 +75,10 @@
 - Symptom: workflow green, GitHub Release v0.5.2 created, but npm still had 0.5.1 (tarball 404).
 - Cause: on CI (npm@latest) the command exited 0 for a missing version (unverified why; locally npm 11 exits 1).
 - Rule: compare the printed version (`[ "$(npm view pkg@$v version)" = "$v" ]`), and after every release check the tarball URL, not the workflow colour.
+
+## Config read-modify-write from parallel processes
+- When: `carry app` `/api/state` runs several `carry ... --json` commands at once; each `load()`s and `save()`s `~/.carry/config.json` (carry.js).
+- Did: `save()` was a plain `writeFileSync` of the whole object, and `load()` returned an empty config on any read or parse error.
+- Symptom: smoke.js:208 "share recorded with time" failed once on ubuntu (tag v0.5.3); the share entry was gone from the config.
+- Cause: a reader can see a half-written file, fall back to `{}`, and save that over everything (likely; not reproduced on macOS).
+- Rule: write config via temp file + rename, treat a parse error as fatal, and write back only the top-level keys this process changed.
