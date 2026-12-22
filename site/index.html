@@ -14,11 +14,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://carry-si.vercel.app/">
-  <link rel="icon" href="/favicon.svg?v=17" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg?v=18" type="image/svg+xml">
   <link href="https://api.fontshare.com/v2/css?f[]=boska@400,500,600,700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://thevxmzstudio.vercel.app/kit/site.css?v=1">
-  <link rel="stylesheet" href="/style.css?v=26">
+  <link rel="stylesheet" href="/style.css?v=27">
   <!-- Analytics: self-hosted Umami (cookie-free), counts only carry-si.vercel.app, honours Do Not Track -->
   <script defer src="https://vxmz-analytics.vercel.app/script.js" data-website-id="20a506c5-aa9e-4f87-9519-91c67c25e6df" data-domains="carry-si.vercel.app" data-do-not-track="true"></script>
 </head>
@@ -39,9 +39,9 @@
 
     <main class="page">
       <div class="col">
-        <div class="pill"><span>New: carry app, everything on one page</span><a href="/blog/carry-app">Read the post ↗</a></div>
+        <div class="pill"><span>New: the carry app</span><a href="/blog/carry-app">Read the post ↗</a></div>
         <h1 id="top">out of tokens mid-session? <em>Keep working.</em> carry moves your AI session to another account, tool or laptop.</h1>
-        <p class="lede">Send a Claude Code or Codex session, every message and dead end, or a whole project with its memory, to a friend, another account or another laptop. It travels through your own Google Drive, encrypted. Nothing is ever hosted by us. It's AirDrop for AI chats.</p>
+        <p class="lede">Send a Claude Code or Codex session, every message and dead end, or a whole project with its memory, to a friend, another account or another laptop. It travels through your own Google Drive, and what you send a paired friend is encrypted. Nothing is ever hosted by us. It's AirDrop for AI chats.</p>
         <div class="cta">
           <a class="btn btn-primary" href="/docs#install">Install carry</a>
           <a class="btn btn-secondary" href="/docs">Read the docs</a>
@@ -55,7 +55,7 @@
             <p class="prompt-text" style="font-family:var(--mono);font-size:11.5px;user-select:all"></p>
           </div>
         </div>
-        <div class="works"><span class="label">Works with</span><img src="/icons/claudecode-color.svg" width="22" height="22" alt="Claude Code" title="Claude Code"><img src="/icons/codex-color.svg" width="22" height="22" alt="Codex" title="Codex"><img src="/icons/claude-color.svg" width="22" height="22" alt="Claude Desktop" title="Claude Desktop"><img src="/icons/cursor.svg" width="22" height="22" alt="Cursor" title="Cursor"></div>
+        <div class="works"><span class="label">Works with</span><img src="/icons/claudecode-color.svg" width="22" height="22" alt="Claude Code" title="Claude Code"><img src="/icons/codex-color.svg" width="22" height="22" alt="Codex" title="Codex"><img src="/icons/cursor.svg" width="22" height="22" alt="Cursor" title="Cursor"><img src="/icons/opencode.svg" width="22" height="22" alt="OpenCode" title="OpenCode"><img src="/icons/pi.svg" width="22" height="22" alt="Pi" title="Pi"><img src="/icons/antigravity-color.svg" width="22" height="22" alt="Antigravity" title="Antigravity"></div>
 
         <figure>
           <div class="stage">
@@ -63,18 +63,18 @@
               <div class="term a">
                 <div class="term-head"><i></i><i></i><i></i><span>your laptop</span></div>
 <pre><span class="p">$</span> carry list
-auth-bug-in-login        claude_code   2h ago
-stacked-reveal-effect    codex         3d ago
+auth-bug-in-login  claude_code  2h ago
+dark-mode-toggle   codex        3d ago
 <span class="p">$</span> carry share auth-bug-in-login --to riya
 <span class="ok">Sent "auth-bug-in-login" to riya's inbox.</span>
-<span class="c">  2 secrets redacted · encrypted for riya</span></pre>
+<span class="c">2 secrets redacted · encrypted for riya</span></pre>
               </div>
               <div class="term b">
                 <div class="term-head"><i></i><i></i><i></i><span>riya's laptop</span></div>
 <pre><span class="p">$</span> carry inbox
-  1. auth-bug-in-login   chat from vamshi   NEW
+1. auth-bug-in-login  chat from vamshi  NEW
 <span class="p">$</span> carry open 1 --to codex
-<span class="c">  continuing on Riya's Codex account…</span></pre>
+<span class="c">continuing on Riya's Codex account…</span></pre>
               </div>
             </div>
           </div>
@@ -82,32 +82,32 @@ stacked-reveal-effect    codex         3d ago
         </figure>
 
         <section>
-          <h2 id="what" data-toc="What it does">Not a summary. <em>The whole session.</em></h2>
+          <h2 id="what" data-toc="What it does">Full session <em>transfer</em></h2>
           <p class="muted">A "copy & paste" summary keeps what the AI chose to remember. carry keeps every message, command, error and dead end, so the next agent doesn't retry the fix that already failed.</p>
           <div class="items">
-            <div><span class="label">Session</span><div><h3>Full session, resumed</h3><p>Hit your limit in Claude Code? Continue the same session in Codex or on another account. It arrives as a real session, history and all.</p></div></div>
-            <div><span class="label">Project</span><div><h3>Whole project, handed over</h3><p>Recent chats, Claude's memory notes, CLAUDE.md and AGENTS.md, plus a handoff. A fresh session on your friend's laptop answers from your decisions. The code goes through git.</p></div></div>
-            <div><span class="label">Apps</span><div><h3>Desktop apps too</h3><p>A session opens straight in the Claude app's Code tab or the Codex app, no terminal tool needed. Plain chats in the Claude app or ChatGPT live on their servers, so there carry hands over a written summary.</p></div></div>
+            <div><span class="label">Session</span><div><h3>Resume the full session</h3><p>Hit your limit in Claude Code? Continue the same session in Codex or on another account. It arrives as a real session, history and all.</p></div></div>
+            <div><span class="label">Project</span><div><h3>Move a whole project</h3><p>Recent chats, Claude Code and Codex memory notes, CLAUDE.md and AGENTS.md, plus a handoff. Send it to a friend, or open it in another tool on this laptop. The code goes through git.</p></div></div>
+            <div><span class="label">Apps</span><div><h3>Open in desktop apps</h3><p>A session opens straight in the Claude app's Code tab or the Codex app, no terminal tool needed. Plain chats in the Claude app or ChatGPT live on their servers, so there carry hands over a written summary.</p></div></div>
           </div>
         </section>
 
         <section>
-          <h2 id="how" data-toc="How it works">Pair once. <em>Then just pick.</em></h2>
-          <p class="muted">Type <code>/carry</code> in Claude Code or Codex, or ask your AI app. It runs these for you.</p>
+          <h2 id="how" data-toc="How it works">How <em>sharing works</em></h2>
+          <p class="muted">Type <code>/carry</code> in Claude Code or Codex. It runs these for you.</p>
           <div class="items">
             <div><span class="label">Pick</span><div><h3>Pick a chat</h3><p><code>carry list</code> shows your chats by name, not long IDs. Nothing is shared until you pick it.</p></div></div>
             <div><span class="label">Send</span><div><h3>Send it</h3><p><code>carry share --to riya</code> strips API keys and tokens, encrypts the chat for her and drops it in her carry inbox, through your Drive.</p></div></div>
-            <div><span class="label">Return</span><div><h3>Keep going, hand it back</h3><p>She runs <code>carry inbox</code> and <code>carry open 1</code>. When she's done, <code>carry return</code> brings her work back to you, updated.</p></div></div>
+            <div><span class="label">Return</span><div><h3>Send it back</h3><p>She runs <code>carry inbox</code> and <code>carry open 1</code>. When she's done, <code>carry return</code> brings her work back to you, updated.</p></div></div>
           </div>
           <a class="more-link" href="/docs#friends">How sharing works →</a>
         </section>
 
         <section>
-          <h2 id="app" data-toc="The carry app">Rather click? <em>Run carry app.</em></h2>
+          <h2 id="app" data-toc="The carry app">The <em>carry app</em></h2>
           <p class="muted"><code>carry app</code> opens a page in your browser with your projects, chats, inbox and friends. Share, pair and open from there, with a tip on every section. It runs on your computer only and stops when you close it.</p>
-          <img class="app-shot" src="/img/carry-app.jpg" width="1600" height="1000" loading="lazy" alt="The carry app: projects, recent chats with a changed since shared badge, an inbox item from Sam, and paired friends">
+          <img class="app-shot" src="/img/carry-app.jpg?v=2" width="1600" height="1000" loading="lazy" alt="The carry app: projects, recent chats with a changed since shared badge, an inbox item from Sam, and paired friends">
           <div class="items">
-            <div><span class="label">Open</span><div><h3>Open where you work</h3><p>Claude Code, the Claude app, the ChatGPT app (as a Codex session, full history), the Codex CLI, or ChatGPT and claude.ai on the web with the handoff copied for you.</p></div></div>
+            <div><span class="label">Open</span><div><h3>Open where you work</h3><p>Claude Code, the Claude app, Codex, the ChatGPT app (as a Codex session), Cursor, OpenCode, Pi or Antigravity. Each one gets the full session, not a summary.</p></div></div>
             <div><span class="label">Pair</span><div><h3>Pair in the page</h3><p>Make a code for a friend or paste theirs. Each friend gets their own encrypted inbox, and borrowed work goes back with one click.</p></div></div>
             <div><span class="label">History</span><div><h3>See what changed</h3><p>A timeline of what you shared, opened and sent back, and a nudge when a chat or project changed since you shared it.</p></div></div>
           </div>
@@ -115,7 +115,7 @@ stacked-reveal-effect    codex         3d ago
         </section>
 
         <section>
-          <h2 id="privacy" data-toc="Privacy">Your Drive. <em>Not our servers.</em></h2>
+          <h2 id="privacy" data-toc="Privacy">Privacy and <em>storage</em></h2>
           <p class="muted">carry runs on your laptop. There is no carry server and no account with us.</p>
           <div class="items">
             <div><span class="label">Drive</span><div><h3>Only its own files</h3><p>carry asks Google for the narrowest Drive permission: it sees only the files it created.</p></div></div>
@@ -130,7 +130,6 @@ stacked-reveal-effect    codex         3d ago
           <div class="writing">
             <a href="/blog/carry-app"><span><span class="t">carry app: your chats, projects and friends on one page</span><span class="tags"><i>Release</i><i>carry app</i></span></span><span class="d">15 Dec 2026</span></a>
             <a href="/blog/open-in-desktop-apps"><span><span class="t">Open a chat straight in the Claude or Codex app</span><span class="tags"><i>Release</i><i>Codex</i></span></span><span class="d">7 Nov 2026</span></a>
-            <a href="/blog/claude-desktop-extension"><span><span class="t">carry is now one click in Claude Desktop</span><span class="tags"><i>Release</i><i>Claude Desktop</i></span></span><span class="d">7 Nov 2026</span></a>
             <a href="/blog/introducing-carry"><span><span class="t">Introducing carry: keep coding when you run out of tokens</span><span class="tags"><i>Announcement</i></span></span><span class="d">7 Nov 2026</span></a>
           </div>
           <a class="more-link" href="/blog">Read the blog ↗</a>
@@ -144,8 +143,8 @@ stacked-reveal-effect    codex         3d ago
             <details><summary><span>Can my friend continue on their own account?</span></summary><p>Yes, that is the point. The chat opens in whichever Claude Code or Codex account is signed in on their laptop, so their tokens are used, not yours.</p></details>
             <details><summary><span>Do I have to send links every time?</span></summary><p>No. Pair with a friend once and everything you send lands in their <code>carry inbox</code>. Only the paired friend can read it: each pack is encrypted with a key that lives in your pairing codes.</p></details>
             <details><summary><span>Can my friend send the work back?</span></summary><p>Yes. <code>carry return</code> sends it back and it shows up in your inbox as UPDATED. If you also kept working, carry opens theirs next to yours and overwrites nothing.</p></details>
-            <details><summary><span>Can I use carry without the terminal?</span></summary><p>Yes. Install it in Claude Desktop with one click, or add it to Codex or Cursor as a connector, then ask in plain words. <a href="/docs#apps">See the docs</a>.</p></details>
-            <details><summary><span>What does the setup prompt do?</span></summary><p>It is one line that points your AI at <a href="/setup.md">carry's setup page</a>. Claude Code, Codex or Cursor then checks Node, installs carry and connects your Drive, asking you before each step. In a browser chat it explains how to install the desktop app instead.</p></details>
+            <details><summary><span>Can I use carry without the terminal?</span></summary><p>Mostly. The setup prompt lets your AI install it. After that, type <code>/carry</code> in Claude Code or Codex and it runs the commands for you, or run <code>carry app</code> once and use the buttons on the page.</p></details>
+            <details><summary><span>What does the setup prompt do?</span></summary><p>It is one line that points your AI at <a href="/setup.md">carry's setup page</a>. Claude Code, Codex or Cursor then checks Node, installs carry and connects your Drive, asking you before each step. A browser chat can't run commands, so there it gives you the steps to run yourself.</p></details>
             <details><summary><span>What gets redacted?</span></summary><p>Common secret shapes: OpenAI, Anthropic and Sarvam keys, GitHub tokens, AWS and Google keys, Slack tokens, JWTs, Bearer tokens, private keys and lines like <code>API_KEY=value</code>. It is pattern based, so do not share chats full of secrets you care about.</p></details>
             <details><summary><span>What does it cost?</span></summary><p>Nothing. carry is free and open source. If it saves you a few hours, a coffee keeps the studio going.</p></details>
           </div>
@@ -175,8 +174,8 @@ stacked-reveal-effect    codex         3d ago
       </div>
     </main>
   </div>
-  <vxmz-signature product="carry" version="v0.5.4" accent="#c2674b" icon="/favicon.svg"></vxmz-signature>
+  <vxmz-signature product="carry" version="v0.5.4" accent="#c2674b" icon="/favicon.svg?v=18"></vxmz-signature>
   <script src="https://thevxmzstudio.vercel.app/kit/signature.js" defer></script>
-  <script src="/main.js?v=24"></script>
+  <script src="/main.js?v=25"></script>
 </body>
 </html>

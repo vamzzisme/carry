@@ -11,10 +11,10 @@
 
 
 // "carry" in running text gets the accent, so it reads as the product's name and not the verb. Not in code, commands,
-// labels, buttons or the footer, and not inside names like carry-si.vercel.app, @heyvamz/carry or carry.mcpb.
+// labels, buttons or the footer, and not inside names like carry-si.vercel.app, or @heyvamz/carry.
 const NAME = /(?<![\w/@.-])(carry)(?![\w/@-]|\.\w)/;
 const texts = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT,
-  { acceptNode: n => NAME.test(n.data) && !n.parentElement.closest('code, pre, .codebox, .label, footer, button, .btn, .tags, .pname, [data-plain]') ? 1 : 2 });
+  { acceptNode: n => NAME.test(n.data) && !n.parentElement.closest('code, pre, .codebox, .label, footer, button, .btn, .tags, .pill, .pname, [data-plain]') ? 1 : 2 });
 const hits = []; for (let n; (n = texts.nextNode());) hits.push(n);
 hits.forEach(n => {
   const parts = n.data.split(new RegExp(NAME.source, 'g'));
@@ -75,17 +75,17 @@ if (stack && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const scenes = [
     { card: a, other: b, lines: [
       ['cmd', 'carry list'],
-      ['out', 'auth-bug-in-login        claude_code   2h ago'],
-      ['out', 'stacked-reveal-effect    codex         3d ago'],
+      ['out', 'auth-bug-in-login  claude_code  2h ago'],
+      ['out', 'dark-mode-toggle   codex        3d ago'],
       ['cmd', 'carry share auth-bug-in-login --to riya'],
       ['ok', 'Sent "auth-bug-in-login" to riya\'s inbox.'],
-      ['c', '  2 secrets redacted · encrypted for riya']] },
+      ['c', '2 secrets redacted · encrypted for riya']] },
     { card: b, other: a, lines: [
       ['cmd', 'carry inbox'],
-      ['out', '  1. auth-bug-in-login   chat from vamshi   NEW'],
+      ['out', '1. auth-bug-in-login  chat from vamshi  NEW'],
       ['cmd', 'carry open 1 --to codex'],
-      ['ok', '  Chat loaded into Codex on Riya\'s account'],
-      ['c', '  done here? carry return auth-bug-in-login']] },
+      ['ok', 'Chat loaded into Codex on Riya\'s account'],
+      ['c', 'done here? carry return auth-bug-in-login']] },
   ];
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));

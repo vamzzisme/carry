@@ -17,7 +17,8 @@ carry runs on the person's own computer. There is no carry account and no carry 
 
 - **You can run shell commands** (Claude Code, Codex, Cursor agent, or similar): follow "Terminal setup" below.
 - **You cannot run commands** (claude.ai, ChatGPT in the browser, a phone app): carry needs to run on the person's
-  computer. Tell them so, then follow "Desktop app setup" below. Do not pretend to run commands.
+  computer. Tell them so, and suggest pasting the same prompt into Claude Code, Codex or Cursor. Or give them the
+  "Terminal setup" steps to run themselves. Do not pretend to run commands.
 
 ## 2. Terminal setup
 
@@ -34,28 +35,7 @@ carry runs on the person's own computer. There is no carry account and no carry 
      (or `carry setup <folder>`) instead. No Google sign-in needed.
 6. Show their chats: `carry list`. Explain they can now say "share this chat with <friend>" or run `/carry`.
 
-## 3. Desktop app setup (no terminal)
-
-carry works as an MCP connector inside desktop AI apps. The person needs Node 22.15+ installed (https://nodejs.org).
-
-- **Claude Desktop (easiest):** download https://github.com/vamzzisme/carry/releases/latest/download/carry.mcpb and
-  double-click it.
-- **Claude Code plugin:** `claude plugin marketplace add vamzzisme/carry`, then `claude plugin install carry@carry`.
-- **Codex:** add to `~/.codex/config.toml`:
-  ```toml
-  [mcp_servers.carry]
-  command = "npx"
-  args = ["-y", "@heyvamz/carry@latest", "mcp"]
-  ```
-- **Cursor:** add to `~/.cursor/mcp.json` (Claude Desktop by hand: Settings, Developer, Edit Config):
-  ```json
-  { "mcpServers": { "carry": { "command": "npx", "args": ["-y", "@heyvamz/carry@latest", "mcp"] } } }
-  ```
-- On Windows use `"command": "cmd"` with `"/c", "npx"` at the start of the args. Restart the app afterwards.
-
-Then the person just asks: "Connect carry to my Google Drive", "Share this chat with Riya", "What's in my carry inbox?"
-
-## 4. What to tell them next
+## 3. What to tell them next
 
 - Pair with a friend once: `carry friend add <their email>`, send the printed code, and run `carry friend add <their code>`
   with the code they send back.

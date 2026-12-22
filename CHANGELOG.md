@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- New logo colours: a dark C with a clay arrow on a cream tile, in carry app, the Claude Desktop extension and the plugin.
+- Website: new logo and favicon, current list of tools, and copy brought up to date with 0.5.4.
+
 ## 0.5.4 (2026-12-16)
 - Fixed: running several carry commands at once (as carry app does) could wipe `~/.carry/config.json` (shares, chat
   names, friends). Writes are now atomic, a damaged config is reported instead of replaced, and each command only

@@ -1,5 +1,6 @@
 {
   "cleanUrls": true,
+  "redirects": [{ "source": "/blog/claude-desktop-extension", "destination": "/blog", "permanent": false }],
   "headers": [
     {
       "source": "/(.*)",

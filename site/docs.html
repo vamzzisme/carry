@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Docs · carry</title>
-  <meta name="description" content="Install carry, connect Google Drive, share chats and projects with friends, and use it inside Claude Desktop, Codex or Cursor.">
+  <meta name="description" content="Install carry, connect Google Drive, share chats and projects with friends, and open them in another AI tool.">
   <meta property="og:title" content="Docs · carry">
-  <meta property="og:description" content="Install carry, connect Google Drive, share chats and projects with friends, and use it inside Claude Desktop, Codex or Cursor.">
+  <meta property="og:description" content="Install carry, connect Google Drive, share chats and projects with friends, and open them in another AI tool.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://carry-si.vercel.app/docs">
   <meta property="og:image" content="https://carry-si.vercel.app/og.png">
@@ -14,11 +14,11 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://carry-si.vercel.app/docs">
-  <link rel="icon" href="/favicon.svg?v=17" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg?v=18" type="image/svg+xml">
   <link href="https://api.fontshare.com/v2/css?f[]=boska@400,500,600,700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://thevxmzstudio.vercel.app/kit/site.css?v=1">
-  <link rel="stylesheet" href="/style.css?v=26">
+  <link rel="stylesheet" href="/style.css?v=27">
   <script defer src="https://vxmz-analytics.vercel.app/script.js" data-website-id="20a506c5-aa9e-4f87-9519-91c67c25e6df" data-domains="carry-si.vercel.app" data-do-not-track="true"></script>
 </head>
 <body>
@@ -63,9 +63,8 @@
         <h2 id="how-to-use" data-toc="How to use">How to use</h2>
         <p>carry moves a chat or a project two ways: between tools and accounts on your own laptop, or to a friend's laptop.</p>
         <h3 id="same-laptop" data-toc="On your laptop">On your laptop: another tool or account</h3>
-        <p>Out of tokens in Claude Code? Keep going in Codex, the Codex app, the Claude app, or Claude Code signed in to another account. No pairing and no friend needed.</p>
-        <div class="codebox"><button class="copy" data-copy="carry list&#10;carry share fix-the-login-bug&#10;carry open fix-the-login-bug --to codex">Copy</button><div class="code"><span class="p">$ </span>carry list                                <span class="c"># find the chat</span>
-<span class="p">$ </span>carry share fix-the-login-bug             <span class="c"># pack it into your Drive</span>
+        <p>Out of tokens in Claude Code? Keep going in Codex, the Codex app, the Claude app, or Claude Code signed in to another account. Nothing to share or pair first.</p>
+        <div class="codebox"><button class="copy" data-copy="carry list&#10;carry open fix-the-login-bug --to codex">Copy</button><div class="code"><span class="p">$ </span>carry list                                <span class="c"># find the chat</span>
 <span class="p">$ </span>carry open fix-the-login-bug --to codex   <span class="c"># or claude_app</span></div></div>
         <p>The chat opens with its full history, as that tool's own session. To use another account, sign in to it in the tool first, then open. See <a href="#open">Open and continue</a> for every <code>--to</code>.</p>
         <h3 id="other-laptop" data-toc="To a friend">To a friend: another laptop</h3>
@@ -101,6 +100,9 @@
         <h3>3. The /carry command</h3>
         <div class="codebox"><button class="copy" data-copy="carry install-skill">Copy</button><div class="code"><span class="p">$ </span>carry install-skill</div></div>
         <p>Adds the <code>/carry</code> skill to Claude Code, Codex and <code>~/.agents</code>. Type <code>/carry</code> in a chat and the AI runs the commands below for you.</p>
+        <p>In Claude Code you can add the same skill as a plugin instead:</p>
+        <div class="codebox"><button class="copy" data-copy="claude plugin marketplace add vamzzisme/carry&#10;claude plugin install carry@carry">Copy</button><div class="code"><span class="p">$ </span>claude plugin marketplace add vamzzisme/carry
+<span class="p">$ </span>claude plugin install carry@carry</div></div>
 
         <h2 id="drive" data-toc="Connect Drive">Connect Google Drive</h2>
         <p>carry needs somewhere to put shared chats. Pick one, once per laptop.</p>
@@ -151,10 +153,10 @@ stacked-reveal-effect    codex         3d ago
         <p>A private (email) link opens in Riya's browser; she clicks Download and carry picks the file up from Downloads. <code>carry packs</code> lists what you've shared, and <code>carry sync</code> re-uploads shared chats that changed.</p>
 
         <h2 id="projects" data-toc="Projects">Share a whole project</h2>
-        <div class="codebox"><button class="copy" data-copy="carry projects">Copy</button><div class="code"><span class="p">$ </span>carry projects                <span class="c"># your repos, with chats and Claude memory notes</span>
+        <div class="codebox"><button class="copy" data-copy="carry projects">Copy</button><div class="code"><span class="p">$ </span>carry projects                <span class="c"># your repos, with chats and memory notes</span>
 <span class="p">$ </span>carry projects my-app         <span class="c"># its chats, plus related chats started elsewhere</span>
 <span class="p">$ </span>carry share --project my-app --add &lt;related chat&gt; --to riya</div></div>
-        <p>A project pack holds the newest chats started in the repo (5 by default, <code>--chats N</code>), any you <code>--add</code>, minus any you <code>--skip</code> (or <code>--related</code> for all related chats), Claude Code's memory notes, CLAUDE.md and AGENTS.md, and a handoff. The code itself goes through git.</p>
+        <p>A project pack holds the newest chats started in the repo (5 by default, <code>--chats N</code>), any you <code>--add</code>, minus any you <code>--skip</code> (or <code>--related</code> for all related chats), Claude Code's and Codex's memory notes for it, CLAUDE.md and AGENTS.md, and a handoff. The code itself goes through git.</p>
         <div class="codebox"><button class="copy" data-copy="carry open 1 --to claude_code --dir ./my-app">Copy</button><div class="code"><span class="c"># Riya, after cloning the repo</span>
 <span class="p">$ </span>carry open 1 --to claude_code --dir ./my-app
 <span class="p">$ </span>carry return --project my-app      <span class="c"># her new chats and memory notes come back</span></div></div>
@@ -180,9 +182,9 @@ stacked-reveal-effect    codex         3d ago
         <div class="table-wrap"><table>
           <tr><th>Section</th><th>What it does</th></tr>
           <tr><td>Home</td><td>Counts, your newest projects and chats, inbox, friends and quick actions.</td></tr>
-          <tr><td>Projects</td><td>Each code folder with its chats, Claude memory notes and tools. Click one to share the whole project or a single chat.</td></tr>
+          <tr><td>Projects</td><td>Each code folder with its chats, memory notes and tools. Click one to share the whole project or a single chat.</td></tr>
           <tr><td>Chats</td><td>Filter by Shared, Changed since shared, Claude Code or Codex. <em>Send again</em> shows up when a shared chat has new messages.</td></tr>
-          <tr><td>Inbox</td><td>One group per friend. Open an item in Claude Code, the Claude app, the ChatGPT app, the Codex CLI, ChatGPT or claude.ai on the web (the handoff is copied for you), or download it as files. Borrowed work goes back with <em>Send back</em>.</td></tr>
+          <tr><td>Inbox</td><td>One group per friend. Open an item in Claude Code, the Claude app, Codex, the ChatGPT app, Cursor, OpenCode, Pi or Antigravity. The tools carry finds on your computer come first. Borrowed work goes back with <em>Send back</em>.</td></tr>
           <tr><td>Friends</td><td>Invite someone (carry makes the code, you send it) or paste a code you got. Shows the last thing you exchanged. There is no online dot: carry has no server.</td></tr>
           <tr><td>History</td><td>What you shared, sent, opened, returned and paired, kept on this computer (last 200). Also <code>carry history</code>.</td></tr>
         </table></div>
@@ -191,64 +193,6 @@ stacked-reveal-effect    codex         3d ago
         <h2 id="chat-apps" data-toc="Chat apps">Chat apps</h2>
         <p>claude.ai, ChatGPT and the Claude app keep chats on their servers, so carry can't read their history. Ask the AI to write a handoff (goal, what was done, decisions, next steps), save it, and share it as a summary:</p>
         <div class="codebox"><button class="copy" data-copy='carry note "auth bug in login" --handoff summary.md'>Copy</button><div class="code"><span class="p">$ </span>carry note "auth bug in login" --handoff summary.md</div></div>
-        <p>With the connector installed, just say "share this conversation with Riya" and the AI writes and sends the summary itself.</p>
-
-        <h2 id="apps" data-toc="In AI apps (MCP)">Use it inside AI apps</h2>
-        <p>carry runs as an MCP connector. Add it once, then ask in plain words. It always runs the latest version. You need Node installed, nothing else.</p>
-        <h3>Claude Desktop: one click</h3>
-        <p><a class="btn btn-primary btn-sm" href="https://github.com/vamzzisme/carry/releases/latest/download/carry.mcpb">Download carry.mcpb</a></p>
-        <p>Double-click the file (or drag it into Claude Desktop) and click Install.</p>
-        <h3>Claude Code: plugin</h3>
-        <div class="codebox"><button class="copy" data-copy="claude plugin marketplace add vamzzisme/carry&#10;claude plugin install carry@carry">Copy</button><div class="code"><span class="p">$ </span>claude plugin marketplace add vamzzisme/carry
-<span class="p">$ </span>claude plugin install carry@carry</div></div>
-        <p>Installs the connector and the <code>/carry</code> skill together.</p>
-        <h3>By hand: Claude Desktop, Codex, Cursor</h3>
-        <div class="tabs" role="tablist" aria-label="Your AI app"><button class="tab" data-app-tab="claude">Claude Desktop</button><button class="tab" data-app-tab="codex">Codex</button><button class="tab" data-app-tab="cursor">Cursor</button></div>
-        <div class="tabs" role="tablist" aria-label="Your system"><button class="tab" data-os-tab="mac">macOS</button><button class="tab" data-os-tab="win">Windows</button><button class="tab" data-os-tab="linux">Linux</button></div>
-        <div data-app="claude" data-os="mac linux"><div class="codebox"><button class="copy" data-copy='{&#10;  "mcpServers": {&#10;    "carry": { "command": "npx", "args": ["-y", "@heyvamz/carry@latest", "mcp"] }&#10;  }&#10;}'>Copy</button><div class="code">{
-  "mcpServers": {
-    "carry": { "command": "npx", "args": ["-y", "@heyvamz/carry@latest", "mcp"] }
-  }
-}</div></div></div>
-        <div data-app="claude" data-os="win"><div class="codebox"><button class="copy" data-copy='{&#10;  "mcpServers": {&#10;    "carry": { "command": "cmd", "args": ["/c", "npx", "-y", "@heyvamz/carry@latest", "mcp"] }&#10;  }&#10;}'>Copy</button><div class="code">{
-  "mcpServers": {
-    "carry": { "command": "cmd", "args": ["/c", "npx", "-y", "@heyvamz/carry@latest", "mcp"] }
-  }
-}</div></div></div>
-        <div data-app="codex" data-os="mac linux"><div class="codebox"><button class="copy" data-copy='[mcp_servers.carry]&#10;command = "npx"&#10;args = ["-y", "@heyvamz/carry@latest", "mcp"]'>Copy</button><div class="code">[mcp_servers.carry]
-command = "npx"
-args = ["-y", "@heyvamz/carry@latest", "mcp"]</div></div></div>
-        <div data-app="codex" data-os="win"><div class="codebox"><button class="copy" data-copy='[mcp_servers.carry]&#10;command = "cmd"&#10;args = ["/c", "npx", "-y", "@heyvamz/carry@latest", "mcp"]'>Copy</button><div class="code">[mcp_servers.carry]
-command = "cmd"
-args = ["/c", "npx", "-y", "@heyvamz/carry@latest", "mcp"]</div></div></div>
-        <div data-app="cursor" data-os="mac linux"><div class="codebox"><button class="copy" data-copy='{&#10;  "mcpServers": {&#10;    "carry": { "command": "npx", "args": ["-y", "@heyvamz/carry@latest", "mcp"] }&#10;  }&#10;}'>Copy</button><div class="code">{
-  "mcpServers": {
-    "carry": { "command": "npx", "args": ["-y", "@heyvamz/carry@latest", "mcp"] }
-  }
-}</div></div></div>
-        <div data-app="cursor" data-os="win"><div class="codebox"><button class="copy" data-copy='{&#10;  "mcpServers": {&#10;    "carry": { "command": "cmd", "args": ["/c", "npx", "-y", "@heyvamz/carry@latest", "mcp"] }&#10;  }&#10;}'>Copy</button><div class="code">{
-  "mcpServers": {
-    "carry": { "command": "cmd", "args": ["/c", "npx", "-y", "@heyvamz/carry@latest", "mcp"] }
-  }
-}</div></div></div>
-        <p data-app="claude" class="note">Claude Desktop: Settings, Developer, Edit Config. Merge with any servers already there, save, restart Claude.</p>
-        <p data-app="codex" class="note">Add it to <code>~/.codex/config.toml</code> (Windows: <code>%USERPROFILE%\.codex\config.toml</code>) and restart Codex.</p>
-        <p data-app="cursor" class="note">Cursor Settings, MCP, Add new global MCP server. Paste into <code>~/.cursor/mcp.json</code> and save.</p>
-        <h3>Then just ask</h3>
-        <p>"Connect carry to my Google Drive" · "Share this chat with Riya" · "What's in my carry inbox?" · "Open the first one in Codex" · "Send it back to Riya".</p>
-        <h3 id="tools" data-toc="Connector tools">Connector tools</h3>
-        <div class="table-wrap"><table>
-          <tr><th>Tool</th><th>Does</th></tr>
-          <tr><td><code>carry_status</code></td><td>Is carry set up, where shares go, update notice. Read only.</td></tr>
-          <tr><td><code>carry_connect_google_drive</code></td><td>Opens Google sign-in in your browser.</td></tr>
-          <tr><td><code>carry_list_chats</code> · <code>carry_list_projects</code></td><td>Your chats and projects, by name. Read only.</td></tr>
-          <tr><td><code>carry_share_chat</code> · <code>carry_share_project</code></td><td>Share to friends, emails or a link, with a handoff the AI writes.</td></tr>
-          <tr><td><code>carry_share_summary</code></td><td>Share this conversation from a chat app as a summary.</td></tr>
-          <tr><td><code>carry_add_friend</code></td><td>Make or accept a pairing code.</td></tr>
-          <tr><td><code>carry_inbox</code> · <code>carry_list_shared</code></td><td>What friends sent you; what's been shared. Read only.</td></tr>
-          <tr><td><code>carry_open</code></td><td>Open a share here, or as a real session in a coding tool.</td></tr>
-          <tr><td><code>carry_return</code></td><td>Send a chat or project back with your work.</td></tr>
-        </table></div>
 
         <h2 id="commands" data-toc="All commands">All commands</h2>
         <div class="table-wrap"><table>
@@ -264,19 +208,18 @@ args = ["/c", "npx", "-y", "@heyvamz/carry@latest", "mcp"]</div></div></div>
           <tr><td><code>carry share --project [name] [--chats 5] [--add a,b] [--skip c] [--related] [--to friend]</code></td><td>Share a whole repo</td></tr>
           <tr><td><code>carry note "&lt;name&gt;" --handoff file [--with emails] [--link]</code></td><td>Share just a summary</td></tr>
           <tr><td><code>carry inbox</code></td><td>What friends sent you, including your own chats coming back UPDATED</td></tr>
-          <tr><td><code>carry open &lt;ref&gt; [--to target] [--dir folder]</code></td><td>Continue it here (see <a href="#open">targets</a>)</td></tr>
+          <tr><td><code>carry open &lt;ref&gt; [--to target] [--project] [--dir folder]</code></td><td>Continue it here (see <a href="#open">targets</a>)</td></tr>
           <tr><td><code>carry return &lt;chat&gt;</code> · <code>return --project &lt;name&gt;</code></td><td>Send borrowed work back</td></tr>
           <tr><td><code>carry install-hook</code></td><td>Run <code>carry sync</code> after each Claude Code session</td></tr>
           <tr><td><code>carry app</code></td><td>A page in your browser for projects, chats, inbox, friends and history. Share, pair, open and send back from it. Only this computer can reach it. <a href="#app">More</a></td></tr>
           <tr><td><code>carry history</code></td><td>What you shared, sent, opened, returned and paired</td></tr>
           <tr><td><code>carry sync</code> · <code>carry packs</code></td><td>Re-upload changed shares; list your shares</td></tr>
           <tr><td><code>carry completion zsh|bash|powershell</code></td><td>Tab-complete commands, flags, chat and friend names in zsh, bash or PowerShell. <code>carry setup</code> turns it on for you; open a new terminal after. <code>carry share</code> or <code>carry open</code> with no name lets you pick by number</td></tr>
-          <tr><td><code>carry mcp</code></td><td>Run as an MCP connector</td></tr>
           <tr><td><code>carry update</code> · <code>carry doctor</code> · <code>carry --version</code></td><td>Update; check setup; version</td></tr>
         </table></div>
 
         <h2 id="updates" data-toc="Updates">Updates</h2>
-        <p>Run <code>carry update</code>. carry checks npm once a day and tells you when a new version is out; turn that off with <code>CARRY_NO_UPDATE_CHECK=1</code>. The connector (<code>@heyvamz/carry@latest</code>) updates itself. See the <a href="https://github.com/vamzzisme/carry/blob/main/CHANGELOG.md">changelog</a>.</p>
+        <p>Run <code>carry update</code>. carry checks npm once a day and tells you when a new version is out; turn that off with <code>CARRY_NO_UPDATE_CHECK=1</code>. See the <a href="https://github.com/vamzzisme/carry/blob/main/CHANGELOG.md">changelog</a>.</p>
 
         <h2 id="security" data-toc="Privacy and security">Privacy and security</h2>
         <ul>
@@ -295,7 +238,6 @@ args = ["/c", "npx", "-y", "@heyvamz/carry@latest", "mcp"]</div></div></div>
           <details><summary><span>Couldn't get txcript</span></summary><p>Run <code>carry doctor</code> again once you're online. Opening with <code>--to chat</code> or <code>--to here</code> doesn't need txcript.</p></details>
           <details><summary><span>Sign-in times out or the browser doesn't open</span></summary><p>carry prints the sign-in link; open it yourself. It waits 5 minutes.</p></details>
           <details><summary><span>My Codex chats don't show up</span></summary><p>carry reads <code>~/.codex/sessions</code> (or <code>$CODEX_HOME/sessions</code>). Chats from the Antigravity app and from claude.ai or ChatGPT on the web can't be read; share a summary instead.</p></details>
-          <details><summary><span>The connector doesn't show up</span></summary><p>Restart the app after editing its config. Check <code>node -v</code> is 22.15 or newer. On Windows the config must use <code>"command": "cmd"</code> with <code>"/c", "npx"</code>.</p></details>
           <details><summary><span>Opening a project changed nothing</span></summary><p>carry never overwrites existing files; it prints "kept your existing …" for those. Merge by hand if you want the incoming version.</p></details>
         </div>
         <p class="note">More: <a href="https://github.com/vamzzisme/carry/blob/main/docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a> · <a href="https://github.com/vamzzisme/carry/issues">open an issue</a></p>
@@ -319,8 +261,8 @@ args = ["/c", "npx", "-y", "@heyvamz/carry@latest", "mcp"]</div></div></div>
       </div>
     </main>
   </div>
-  <vxmz-signature product="carry" version="v0.5.4" accent="#c2674b" icon="/favicon.svg"></vxmz-signature>
+  <vxmz-signature product="carry" version="v0.5.4" accent="#c2674b" icon="/favicon.svg?v=18"></vxmz-signature>
   <script src="https://thevxmzstudio.vercel.app/kit/signature.js" defer></script>
-  <script src="/main.js?v=24"></script>
+  <script src="/main.js?v=25"></script>
 </body>
 </html>
