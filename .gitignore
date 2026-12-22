@@ -5,3 +5,9 @@ bin/
 *.carry
 *.mcpb
 .env*
+
+# internal docs, kept outside the repo
+/CLAUDE.md
+/MISTAKES.md
+/docs/*
+!/docs/TROUBLESHOOTING.md
